@@ -23,7 +23,7 @@ export interface Today {
 export const STATUS_LABEL: Record<Status, string> = {
   on: 'On Track',
   off: 'Off Track',
-  done: 'Done',
+  done: 'Completed',
 }
 
 export const MONTHS = [
@@ -35,7 +35,7 @@ export const MONTH_INDEXES = MONTHS.map((_, i) => i)
 export const monthName = (m: number) => MONTHS[m] ?? ''
 export const monthShort = (m: number) => monthName(m).slice(0, 3)
 
-/** 'carried' is a month with no check-in of its own, after the resolution was done. */
+/** 'carried' is a month after the resolution was done. It is not displayed. */
 export type CellState = Status | 'future' | 'open' | 'carried'
 
 export function isFuture(year: number, month: number, today: Today) {
@@ -43,26 +43,33 @@ export function isFuture(year: number, month: number, today: Today) {
 }
 
 export const monthCheckIns = (r: Resolution, month: number): CheckIn[] => r.checkIns[month] ?? []
-export const allCheckIns = (r: Resolution): CheckIn[] => MONTH_INDEXES.flatMap((m) => monthCheckIns(r, m))
 
-/** The first month marked Done, or null. */
+/** The first month marked Completed, or null. */
 export function doneMonth(r: Resolution): number | null {
   return MONTH_INDEXES.find((m) => monthCheckIns(r, m).some((c) => c.status === 'done')) ?? null
 }
 
-/** A month with several check-ins shows Done if any of them is, otherwise the latest one. */
+/** Every month, or only those up to the one marked Completed. Later check-ins stay stored but hidden. */
+export function visibleMonths(r: Resolution): number[] {
+  const done = doneMonth(r)
+  return done === null ? MONTH_INDEXES : MONTH_INDEXES.slice(0, done + 1)
+}
+
+export const visibleCheckIns = (r: Resolution): CheckIn[] => visibleMonths(r).flatMap((m) => monthCheckIns(r, m))
+
+/** A month with several check-ins shows Completed if any of them is, otherwise the latest one. */
 export function cellState(r: Resolution, month: number, today: Today): CellState {
+  const done = doneMonth(r)
+  if (done !== null && month > done) return 'carried'
   const entries = monthCheckIns(r, month)
   if (entries.some((c) => c.status === 'done')) return 'done'
   const latest = entries.at(-1)
   if (latest) return latest.status
-  const done = doneMonth(r)
-  if (done !== null && month > done) return 'carried'
   return isFuture(r.year, month, today) ? 'future' : 'open'
 }
 
 export function counts(r: Resolution) {
-  const entries = allCheckIns(r)
+  const entries = visibleCheckIns(r)
   return {
     total: entries.length,
     onTrack: entries.filter((c) => c.status !== 'off').length,
@@ -73,7 +80,7 @@ export function counts(r: Resolution) {
 export function statusCounts(list: Resolution[]): Record<Status, number> {
   const totals = { on: 0, off: 0, done: 0 }
   for (const r of list) {
-    for (const c of allCheckIns(r)) totals[c.status]++
+    for (const c of visibleCheckIns(r)) totals[c.status]++
   }
   return totals
 }
@@ -102,7 +109,7 @@ export function yearScore(list: Resolution[]): number | null {
 
 export function progressText(r: Resolution): string {
   const done = doneMonth(r)
-  if (done !== null) return `Done in ${monthName(done)}`
+  if (done !== null) return `Completed in ${monthName(done)}`
   const { total, onTrack } = counts(r)
   if (total === 0) return 'No check-ins yet'
   return `${onTrack} of ${total} check-ins on track`

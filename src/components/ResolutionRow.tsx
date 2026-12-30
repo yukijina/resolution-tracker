@@ -1,6 +1,6 @@
 import {
-  cellState, isFuture, MONTH_INDEXES, monthCheckIns, monthName, monthShort, progressText,
-  type Resolution, STATUS_LABEL, type Today,
+  cellState, isFuture, monthCheckIns, monthName, monthShort, progressText,
+  type Resolution, STATUS_LABEL, type Today, visibleMonths,
 } from '../lib/model'
 import { Icon } from './Icon'
 import { Mark, MARK_STYLE } from './Mark'
@@ -15,6 +15,7 @@ interface Props {
 
 function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEdit' | 'onDelete'> & { month: number }) {
   const state = cellState(r, month, today)
+  if (state === 'carried') return null
   const entries = monthCheckIns(r, month)
   const notes = entries.map((c) => c.note).filter(Boolean)
   const isNow = r.year === today.year && month === today.month
@@ -23,13 +24,12 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEd
     ? STATUS_LABEL[state]
       + (entries.length > 1 ? `, ${entries.length} check-ins` : '')
       + (notes.length > 1 ? `, ${notes.length} notes` : notes.length === 1 ? ', has a note' : '')
-    : { future: 'not open yet', open: 'no check-in', carried: 'already done' }[state]
+    : { future: 'not open yet', open: 'no check-in' }[state]
   const style = hasStatus
     ? `${MARK_STYLE[state]} not-disabled:hover:-translate-y-0.5`
     : {
         future: 'border border-line bg-white/50 text-muted',
         open: 'border border-muted/40 bg-white hover:border-primary hover:text-primary',
-        carried: 'border border-teal/40 bg-mint-soft text-ink',
       }[state]
   return (
     <li>
@@ -39,7 +39,6 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEd
         <span className={`text-xs ${isNow ? 'font-extrabold' : 'font-semibold'}`}>{monthShort(month)}</span>
         <span className="grid size-5 place-items-center">
           {hasStatus && <Mark status={state} />}
-          {state === 'carried' && <Mark status="done" className="size-3" />}
           {state === 'open' && <Icon name="plus" className="size-4" />}
           {state === 'future' && <span className="size-1.5 rounded-full bg-muted/40" />}
         </span>
@@ -54,7 +53,8 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEd
 
 export function ResolutionRow(props: Props) {
   const { resolution: r, today, onCheckIn, onEdit, onDelete } = props
-  const notes = MONTH_INDEXES.flatMap((month) =>
+  const months = visibleMonths(r)
+  const notes = months.flatMap((month) =>
     monthCheckIns(r, month).filter((c) => c.note).map((c) => ({ id: c.id, month, note: c.note })))
   return (
     <article className="rounded-3xl border border-line bg-cream p-4 sm:p-6">
@@ -70,7 +70,7 @@ export function ResolutionRow(props: Props) {
         </div>
       </div>
       <ol className="mt-4 grid grid-cols-6 gap-2 lg:grid-cols-12">
-        {MONTH_INDEXES.map((m) => <MonthCell key={m} resolution={r} today={today} onCheckIn={onCheckIn} month={m} />)}
+        {months.map((m) => <MonthCell key={m} resolution={r} today={today} onCheckIn={onCheckIn} month={m} />)}
       </ol>
       {notes.length > 0 && (
         <details className="mt-2 text-sm">

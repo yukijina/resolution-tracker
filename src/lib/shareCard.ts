@@ -98,12 +98,13 @@ export async function drawShareCard(canvas: HTMLCanvasElement, year: number, lis
 
     for (const m of MONTH_INDEXES) {
       const state = cellState(r, m, today)
+      if (state === 'carried') continue
       const x = PAD + m * (size + gap)
       ctx.beginPath()
       ctx.roundRect(x, y + 24, size, size, 20)
-      ctx.fillStyle = { on: '#e1f4ff', off: '#fed9b7', done: '#c5faff', carried: '#e8fdff', open: '#fdfcdc', future: '#fdfcdc' }[state]
+      ctx.fillStyle = { on: '#e1f4ff', off: '#fed9b7', done: '#c5faff', open: '#fdfcdc', future: '#fdfcdc' }[state]
       ctx.fill()
-      ctx.strokeStyle = { on: '#0081a7', off: '#f07167', done: '#00afb9', carried: '#99dfe3', open: '#dae4eb', future: '#dae4eb' }[state]
+      ctx.strokeStyle = { on: '#0081a7', off: '#f07167', done: '#00afb9', open: '#dae4eb', future: '#dae4eb' }[state]
       ctx.lineWidth = 2
       ctx.stroke()
       if (state !== 'on' && state !== 'off' && state !== 'done') continue

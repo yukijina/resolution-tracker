@@ -17,7 +17,7 @@ export function YourProgress({ list }: { list: Resolution[] }) {
           <p className="text-sm text-muted">
             {total === 0
               ? 'Your first check-in will show up here'
-              : `${totals.done + totals.on} of ${total} check-ins On Track or Done`}
+              : `${totals.done + totals.on} of ${total} check-ins On Track or Completed`}
           </p>
         </div>
         {score !== null && (

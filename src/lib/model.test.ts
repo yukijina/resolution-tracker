@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, yearScore } from './model'
+import { cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearScore } from './model'
 
 const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
@@ -58,23 +58,36 @@ describe('cellState', () => {
     expect(cellState(make({}, 2027), 0, june)).toBe('future')
     expect(cellState(make({}, 2025), 11, june)).toBe('open')
   })
-  it('shows the latest of several check-ins, unless one is Done', () => {
+  it('shows the latest of several check-ins, unless one is Completed', () => {
     expect(cellState(make({ 0: ['on', 'off'] }), 0, june)).toBe('off')
     expect(cellState(make({ 0: ['off', 'on'] }), 0, june)).toBe('on')
     expect(cellState(make({ 0: ['done', 'off'] }), 0, june)).toBe('done')
   })
-  it('carries Done forward without replacing real check-ins', () => {
+  it('carries Completed forward, over any later check-ins', () => {
     const r = make({ 2: 'done', 4: 'on' })
     expect(cellState(r, 1, june)).toBe('open')
     expect(cellState(r, 2, june)).toBe('done')
     expect(cellState(r, 3, june)).toBe('carried')
-    expect(cellState(r, 4, june)).toBe('on')
+    expect(cellState(r, 4, june)).toBe('carried')
     expect(cellState(r, 11, june)).toBe('carried')
   })
 })
 
+describe('months after Completed', () => {
+  it('shows months up to and including the one marked Completed', () => {
+    expect(visibleMonths(make({ 4: 'done' }))).toEqual([0, 1, 2, 3, 4])
+    expect(visibleMonths(make({ 11: 'done' }))).toHaveLength(12)
+    expect(visibleMonths(make({ 4: 'on' }))).toHaveLength(12)
+  })
+  it('leaves hidden check-ins out of the totals', () => {
+    const list = [make({ 3: 'on', 4: 'done', 5: 'off' })]
+    expect(statusCounts(list)).toEqual({ on: 1, off: 0, done: 1 })
+    expect(monthTally(list, 5, june)).toEqual({ good: 1, total: 1 })
+  })
+})
+
 it('describes progress and leaves private text out of the summary', () => {
-  expect(progressText(make({ 4: 'done' }))).toBe('Done in May')
+  expect(progressText(make({ 4: 'done' }))).toBe('Completed in May')
   const text = summaryText(2026, [make({ 0: 'on', 1: 'off' })])
   expect(text).toBe('My 2026 resolutions: 50%\n• Run a 10K: 1 of 2 check-ins on track')
 })

@@ -17,9 +17,8 @@
   --color-teal: #00afb9;
   --color-coral: #f07167;
   --color-apricot: #fed9b7;
-  /* Tints: mint for Done, sky for On Track, apricot for Off Track */
+  /* Tints: mint for Completed, sky for On Track, apricot for Off Track */
   --color-mint: #c5faff;
-  --color-mint-soft: #e8fdff;
   --color-sky: #e1f4ff;
   --color-danger: #ba1a1a;
   --color-danger-tint: #ffdad6;

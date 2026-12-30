@@ -94,7 +94,7 @@ function CheckInForm({ question, checkIn, onSave, onBack }: FormProps) {
                 autoFocus={option === (checkIn?.status ?? 'on')}
                 checked={status === option} onChange={() => setStatus(option)} />
               <WeatherScene status={option} />
-              <span className="flex items-center gap-1"><Mark status={option} className="size-3.5" />{STATUS_LABEL[option]}</span>
+              <span className="flex flex-col items-center gap-1 text-center max-[22.5rem]:text-xs sm:flex-row"><Mark status={option} className="size-3.5" />{STATUS_LABEL[option]}</span>
             </label>
           ))}
         </div>

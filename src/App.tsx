@@ -70,7 +70,7 @@ export default function App() {
             ? 'One check-in a month keeps your resolutions going past January.'
             : score === null
               ? 'Your score starts with your first check-in, and the sun rises with it.'
-              : `${doneCount} of ${list.length} done. The rest count by their share of On Track check-ins.`}
+              : `${doneCount} of ${list.length} completed. The rest count by their share of On Track check-ins.`}
         </p>
       </header>
 
