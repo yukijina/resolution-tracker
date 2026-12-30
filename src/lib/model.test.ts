@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cellState, progressText, resolutionScore, type Resolution, type Status, summaryText, yearScore } from './model'
+import { cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, yearScore } from './model'
 
 const make = (statuses: Partial<Record<number, Status>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
@@ -24,6 +24,17 @@ describe('scores', () => {
   it('averages only resolutions with check-ins', () => {
     expect(yearScore([make({ 0: 'on' }), make({ 0: 'off' }), make({})])).toBe(50)
     expect(yearScore([make({ 0: 'done' }), make({ 0: 'on', 1: 'off', 2: 'off' })])).toBe(67)
+  })
+})
+
+describe('year stats', () => {
+  it('counts check-ins by status', () => {
+    expect(statusCounts([make({ 0: 'on', 1: 'off' }), make({ 0: 'on', 1: 'done' })])).toEqual({ on: 2, off: 1, done: 1 })
+  })
+  it('tallies a month, counting finished resolutions up to today only', () => {
+    const list = [make({ 0: 'done' }), make({ 3: 'off' }), make({})]
+    expect(monthTally(list, 3, june)).toEqual({ good: 1, total: 2 })
+    expect(monthTally(list, 8, june)).toEqual({ good: 0, total: 0 })
   })
 })
 

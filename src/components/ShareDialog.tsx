@@ -70,7 +70,7 @@ export function ShareDialog({ year, resolutions, today, onClose }: Props) {
     <Modal title={`Share your ${year}`} onClose={onClose}>
       <p className="mt-1.5 text-muted">Shows titles and statuses. Your reasons and notes stay private.</p>
       <canvas ref={canvas} role="img" aria-label={text}
-        className="mx-auto mt-4 max-h-[50dvh] max-w-full rounded-lg border border-line" />
+        className="mx-auto mt-4 max-h-[50dvh] max-w-full rounded-2xl border border-line" />
       <p role="status" className="mt-3 min-h-6 text-sm font-semibold">{message}</p>
       <div className="mt-1 flex flex-wrap justify-end gap-2">
         <button type="button" className="btn btn-quiet" onClick={closeDialog}>Close</button>

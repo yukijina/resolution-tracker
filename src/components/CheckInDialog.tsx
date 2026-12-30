@@ -26,10 +26,10 @@ export function CheckInDialog({ resolution, month, onSave, onClose }: Props) {
           <div className="mt-2 grid grid-cols-3 gap-2">
             {OPTIONS.map((option) => (
               <label key={option}
-                className="flex flex-col items-center gap-2 rounded-xl border-2 border-line px-1 py-3 text-sm font-semibold transition-colors hover:border-muted has-checked:border-ink has-checked:bg-desk has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-track">
+                className="flex flex-col items-center gap-2 rounded-2xl border-2 border-line px-1 py-3 text-sm font-semibold transition-colors hover:border-muted has-checked:border-primary has-checked:bg-tint-sky has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
                 <input type="radio" name="status" value={option} required className="sr-only"
                   checked={status === option} onChange={() => setStatus(option)} />
-                <span className={`grid size-10 place-items-center rounded-lg ${MARK_STYLE[option]}`}>
+                <span className={`grid size-12 place-items-center rounded-full ${MARK_STYLE[option]}`}>
                   <Mark status={option} />
                 </span>
                 {STATUS_LABEL[option]}
@@ -44,7 +44,7 @@ export function CheckInDialog({ resolution, month, onSave, onClose }: Props) {
         </label>
         <div className="flex flex-wrap justify-end gap-2">
           {existing && (
-            <button type="button" className="btn mr-auto px-2 text-off underline underline-offset-4"
+            <button type="button" className="btn mr-auto px-2 text-danger underline underline-offset-4"
               onClick={(e) => { onSave(null); closeDialog(e) }}>
               Clear
             </button>

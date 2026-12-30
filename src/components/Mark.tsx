@@ -13,7 +13,7 @@ export function Mark({ status, className = 'size-5' }: { status: Status; classNa
 }
 
 export const MARK_STYLE: Record<Status, string> = {
-  on: 'bg-track text-white',
-  off: 'bg-off-tint text-off ring-2 ring-inset ring-off',
-  done: 'bg-star text-ink',
+  on: 'bg-teal text-ink',
+  off: 'bg-coral text-ink',
+  done: 'bg-sun text-ink',
 }

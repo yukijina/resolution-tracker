@@ -33,4 +33,4 @@ npm run dev
 | `src/lib/storage.ts` | Load, validate, save |
 | `src/lib/useResolutions.ts` | State, saving, syncing between tabs |
 | `src/lib/shareCard.ts` | Draws the PNG |
-| `src/components/` | Dialogs and the 12-month row |
+| `src/components/` | Sunrise header, year stats, 12-month cards, dialogs |

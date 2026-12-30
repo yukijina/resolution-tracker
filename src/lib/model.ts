@@ -62,6 +62,23 @@ export function counts(r: Resolution) {
   }
 }
 
+/** How many check-ins of each status the list has. */
+export function statusCounts(list: Resolution[]): Record<Status, number> {
+  const totals = { on: 0, off: 0, done: 0 }
+  for (const r of list) {
+    for (const c of Object.values(r.checkIns)) if (c) totals[c.status]++
+  }
+  return totals
+}
+
+/** One month across the list. Months after a resolution was done count as good, up to today. */
+export function monthTally(list: Resolution[], month: number, today: Today) {
+  const states = list
+    .map((r) => cellState(r, month, today))
+    .filter((s, i) => s !== 'future' && s !== 'open' && !(s === 'carried' && isFuture(list[i]!.year, month, today)))
+  return { total: states.length, good: states.filter((s) => s !== 'off').length }
+}
+
 /** 100 once done, otherwise the share of check-ins that were On Track. Null before any check-in. */
 export function resolutionScore(r: Resolution): number | null {
   if (doneMonth(r) !== null) return 100

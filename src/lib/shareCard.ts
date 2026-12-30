@@ -4,8 +4,8 @@ import { cellState, MONTH_INDEXES, progressText, type Resolution, type Today, ye
 const W = 1080
 const PAD = 80
 const ROW = 168
-const INK = '#17203d'
-const MUTED = '#56607d'
+const INK = '#0b3142'
+const MUTED = '#48606c'
 const DISPLAY = '"Bricolage Grotesque Variable", sans-serif'
 const BODY = '"Figtree Variable", sans-serif'
 
@@ -16,10 +16,47 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   return chars.join('').trimEnd() + '…'
 }
 
+const SUN = { x: W - 210, y: 160, r: 100 }
+
+function drawSunrise(ctx: CanvasRenderingContext2D) {
+  const sky = ctx.createLinearGradient(0, 0, 0, 340)
+  sky.addColorStop(0, '#fff0b3')
+  sky.addColorStop(1, '#fed9b7')
+  ctx.fillStyle = sky
+  ctx.fillRect(0, 0, W, 340)
+
+  ctx.strokeStyle = '#f07167'
+  ctx.lineWidth = 10
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8
+    const end = i % 2 ? 126 : 138
+    ctx.beginPath()
+    ctx.moveTo(SUN.x + Math.cos(a) * 116, SUN.y + Math.sin(a) * 116)
+    ctx.lineTo(SUN.x + Math.cos(a) * end, SUN.y + Math.sin(a) * end)
+    ctx.stroke()
+  }
+  ctx.fillStyle = '#ffc93c'
+  ctx.beginPath()
+  ctx.arc(SUN.x, SUN.y, SUN.r, 0, Math.PI * 2)
+  ctx.fill()
+
+  const waves: [string, number, number][] = [['#f07167', 268, -26], ['#00afb9', 290, 24], ['#0081a7', 315, -18]]
+  for (const [color, y, bend] of waves) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.bezierCurveTo(W / 3, y + bend, (W * 2) / 3, y - bend, W, y)
+    ctx.lineTo(W, 340)
+    ctx.lineTo(0, 340)
+    ctx.fill()
+  }
+}
+
 /** Draws titles and statuses only. Reasons and notes are personal, so they stay out. */
 export async function drawShareCard(canvas: HTMLCanvasElement, year: number, list: Resolution[], today: Today) {
   await Promise.all([document.fonts.load(`800 40px ${DISPLAY}`), document.fonts.load(`600 30px ${BODY}`)])
-  const top = 370
+  const top = 420
   canvas.width = W
   canvas.height = top + list.length * ROW + 10
   const ctx = canvas.getContext('2d')
@@ -27,11 +64,10 @@ export async function drawShareCard(canvas: HTMLCanvasElement, year: number, lis
 
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, W, canvas.height)
-  ctx.fillStyle = INK
-  ctx.fillRect(0, 0, W, 290)
+  drawSunrise(ctx)
 
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = INK
   ctx.font = `600 34px ${BODY}`
   ctx.fillText('My resolutions', PAD, 98)
   ctx.font = `800 150px ${DISPLAY}`
@@ -39,12 +75,11 @@ export async function drawShareCard(canvas: HTMLCanvasElement, year: number, lis
 
   const score = yearScore(list)
   if (score !== null) {
-    ctx.textAlign = 'right'
-    ctx.fillStyle = '#ffc531'
-    ctx.fillText(`${score}%`, W - PAD, 230)
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `600 34px ${BODY}`
-    ctx.fillText('Year so far', W - PAD, 98)
+    ctx.textAlign = 'center'
+    ctx.font = `800 72px ${DISPLAY}`
+    ctx.fillText(`${score}%`, SUN.x, SUN.y + 18)
+    ctx.font = `600 26px ${BODY}`
+    ctx.fillText('so far', SUN.x, SUN.y + 52)
     ctx.textAlign = 'left'
   }
 
@@ -65,8 +100,8 @@ export async function drawShareCard(canvas: HTMLCanvasElement, year: number, lis
       const state = cellState(r, m, today)
       const x = PAD + m * (size + gap)
       ctx.beginPath()
-      ctx.roundRect(x, y + 24, size, size, 14)
-      ctx.fillStyle = { on: '#2b59e0', off: '#fdeee9', done: '#ffc531', carried: '#fff3d1', open: '#e8edf5', future: '#e8edf5' }[state]
+      ctx.roundRect(x, y + 24, size, size, 20)
+      ctx.fillStyle = { on: '#00afb9', off: '#f07167', done: '#ffc93c', carried: '#fff0b3', open: '#e1f4ff', future: '#e1f4ff' }[state]
       ctx.fill()
       if (state !== 'on' && state !== 'off' && state !== 'done') continue
       const scale = (size * 0.6) / 24
@@ -78,7 +113,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, year: number, lis
         ctx.fillStyle = INK
         ctx.fill(path)
       } else {
-        ctx.strokeStyle = state === 'on' ? '#ffffff' : '#c63a1e'
+        ctx.strokeStyle = INK
         ctx.lineWidth = 3
         ctx.lineCap = 'round'
         ctx.lineJoin = 'round'

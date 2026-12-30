@@ -1,0 +1,999 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrightYear — 2027 New Year Resolution Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cerulean': '#0081A7',
+        'tropical-teal': '#00AFB9',
+        'light-yellow': '#FDFCDC',
+        'soft-apricot': '#FED9B7',
+        'vibrant-coral': '#F07167',
+        'success': '#00696F',
+        'on-success': '#FFFFFF',
+        'success-container': '#C5FAFF',
+        'on-success-container': '#00363A',
+        'warning': '#A53A33',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FED9B7',
+        'on-warning-container': '#410003',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'light-primary': '#006482',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E1F4FF',
+        'light-on-primary-container': '#003547',
+        'light-secondary': '#00696F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C5FAFF',
+        'light-on-secondary-container': '#00363A',
+        'light-tertiary': '#A23731',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD6',
+        'light-on-tertiary-container': '#65080B',
+        'light-background': '#FEFDED',
+        'light-on-background': '#131D22',
+        'light-surface': '#FEFDED',
+        'light-surface-dim': '#E5E4C5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FDFCDC',
+        'light-surface-container': '#F6F5D6',
+        'light-surface-container-high': '#FED9B7',
+        'light-surface-container-highest': '#E5E4C5',
+        'light-on-surface': '#131D22',
+        'light-on-surface-variant': '#3F484E',
+        'light-outline': '#6F787E',
+        'light-outline-variant': '#DAE4EB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'headline': ['"Spline Sans"', 'sans-serif'],
+        'title': ['"Spline Sans"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Spline Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background-color: rgba(19, 29, 34, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <!-- App Shell -->
+  <div class="min-h-[1024px] flex flex-col md:flex-row bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Left Icon Rail (inspired by LifeScape) -->
+    <aside class="hidden md:flex flex-col items-center justify-between w-20 py-gutter-lg px-gutter-sm bg-light-surface-container-low border-r border-light-outline-variant min-h-[1024px] shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <!-- Brand Mark -->
+        <a href="#top" aria-label="BrightYear Home" class="w-11 h-11 rounded-xl bg-cerulean text-light-on-primary flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">wb_sunny</span>
+        </a>
+
+        <!-- Navigation Rail -->
+        <nav aria-label="Primary" class="flex flex-col items-center gap-gutter-md">
+          <button type="button" data-nav="overview" aria-label="Dashboard Overview" class="nav-rail-btn w-11 h-11 rounded-xl bg-light-primary text-light-on-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+          </button>
+          <button type="button" data-nav="grid" aria-label="12-Month Grid" class="nav-rail-btn w-11 h-11 rounded-xl text-light-on-surface-variant hover:bg-light-primary-container hover:text-light-on-primary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+          </button>
+          <button type="button" data-nav="summary" aria-label="Shareable Summary" class="nav-rail-btn w-11 h-11 rounded-xl text-light-on-surface-variant hover:bg-light-primary-container hover:text-light-on-primary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">celebration</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-md">
+        <button type="button" id="rail-add-btn" aria-label="Add new resolution" class="w-11 h-11 rounded-full bg-vibrant-coral text-light-on-primary flex items-center justify-center shadow-sm hover:bg-warning transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div id="top" class="flex-1 flex flex-col min-w-0 pb-24 md:pb-gutter-xl">
+
+      <!-- Top Header -->
+      <header class="w-full max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-gutter-lg pb-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="md:hidden w-10 h-10 rounded-xl bg-cerulean text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">wb_sunny</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">
+                BrightYear
+              </h1>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums px-gutter-sm py-gutter-xs rounded-full bg-soft-apricot text-on-warning-container">
+                2027
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Stay steady past January with playful monthly check-ins.
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Actions -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="relative flex-1 sm:flex-initial">
+            <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="search-input" type="search" placeholder="Filter resolutions..." aria-label="Filter resolutions" class="w-full sm:w-52 pl-10 pr-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-cerulean focus:ring-cerulean">
+          </div>
+
+          <button id="open-share-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-lg transition-colors duration-state-change hover:bg-soft-apricot focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">ios_share</span>
+            <span data-design-text-token="label-lg">Share Summary</span>
+          </button>
+
+          <button id="open-add-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm transition-transform duration-state-change hover:bg-cerulean active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">New Resolution</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Bento Workspace -->
+      <main class="w-full max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Top Bento Row: Goal Progress + Yearly Momentum Graph (LifeScape-inspired) -->
+        <section aria-label="Year progress and analytics" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- Left Card: Goal Progress & Quick Checklist -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Year Progress</h2>
+                  <p id="progress-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Loading your 2027 momentum...</p>
+                </div>
+                <span id="overall-score-badge" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                  0%
+                </span>
+              </header>
+
+              <!-- Playful Pill Progress Bar -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="w-full h-4 rounded-full bg-light-surface-container overflow-hidden flex p-0.5 border border-light-outline-variant">
+                  <div id="progress-bar-done" class="h-full rounded-full bg-tropical-teal transition-colors duration-state-change" style="width: 0%"></div>
+                  <div id="progress-bar-ontrack" class="h-full rounded-full bg-cerulean transition-colors duration-state-change" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span id="progress-counts" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 Done • 0 On Track</span>
+                  <span id="streak-pill" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Keep going!</span>
+                </div>
+              </div>
+
+              <!-- Quick Resolution List -->
+              <ul id="quick-goal-list" class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                <!-- Populated by JS -->
+              </ul>
+            </div>
+
+            <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Saved locally in your browser</span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-secondary">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">verified</span>
+                <span data-design-text-token="label-sm">Auto-synced</span>
+              </span>
+            </footer>
+          </article>
+
+          <!-- Right Card: Yearly Momentum Graph (Bar + Line Chart like LifeScape) -->
+          <article data-component-id="card-analytics" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Yearly Momentum</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">Monthly check-in score &amp; consistency wave (Jan – Dec)</p>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-full bg-tropical-teal inline-block"></span>
+                  <span data-design-text-token="label-sm">Score</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cerulean inline-block"></span>
+                  <span data-design-text-token="label-sm">Trend</span>
+                </span>
+              </div>
+            </header>
+
+            <!-- Interactive SVG Bar + Trend-Line Graph -->
+            <div class="relative w-full overflow-x-auto">
+              <div id="momentum-chart-container" class="min-w-[520px] w-full">
+                <!-- Rendered dynamically via JS -->
+              </div>
+              <div id="chart-tooltip" hidden class="pointer-events-none absolute top-2 right-2 px-gutter-md py-gutter-xs rounded-lg bg-light-on-surface text-light-surface-container-lowest font-body text-body-sm shadow-md">
+              </div>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- 12-Month Yearly Overview Grid -->
+        <section id="yearly-overview-section" aria-label="12-month resolution overview" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">12-Month Check-in Grid</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Click any month pill to log On Track, Off Track, or Done plus a quick reflection note.
+              </p>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-sm">Done</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">trending_up</span>
+                <span data-design-text-token="label-sm">On Track</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">pause_circle</span>
+                <span data-design-text-token="label-sm">Off Track</span>
+              </span>
+            </div>
+          </header>
+
+          <!-- Empty State -->
+          <div id="empty-state" hidden class="py-section px-gutter-lg rounded-xl bg-light-surface-container-low border border-dashed border-light-outline-variant text-center flex flex-col items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-display-lg text-cerulean" aria-hidden="true">rocket_launch</span>
+            <div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">No resolutions match yet</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Add your first 2027 goal to start tracking monthly wins.</p>
+            </div>
+            <button type="button" id="empty-add-btn" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-cerulean">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Add First Resolution</span>
+            </button>
+          </div>
+
+          <!-- Resolution Rows & 12-Month Timeline -->
+          <div id="resolutions-grid" class="flex flex-col gap-gutter-md">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-around">
+      <button type="button" data-nav="overview" class="flex flex-col items-center gap-0.5 text-light-primary font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm">Home</span>
+      </button>
+      <button type="button" data-nav="grid" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm">12 Months</span>
+      </button>
+      <button type="button" data-nav="summary" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">celebration</span>
+        <span data-design-text-token="label-sm">Summary</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal 1: Add / Edit Resolution -->
+  <dialog id="resolution-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="res-modal-title" class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-xl">
+    <form id="resolution-form" class="flex flex-col gap-gutter-md">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="res-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">New Resolution</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Give your goal a clear title and remind yourself why it matters.</p>
+        </div>
+        <button type="button" data-close-modal="resolution-modal" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <input type="hidden" id="res-id-input">
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="res-title-input" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Resolution title</label>
+        <input id="res-title-input" type="text" required maxlength="60" placeholder="e.g., Run a 10K" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-cerulean focus:ring-cerulean">
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="res-why-input" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Why it matters to me</label>
+        <textarea id="res-why-input" rows="3" required maxlength="180" placeholder="e.g., I want more energy in the mornings and to prove I can stick with a training plan." class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-cerulean focus:ring-cerulean"></textarea>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+        <button type="button" data-close-modal="resolution-modal" class="px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant font-label text-label-lg hover:bg-light-surface-container">
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-cerulean">
+          <span data-design-text-token="label-lg">Save Resolution</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Modal 2: Monthly Check-in -->
+  <dialog id="checkin-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="checkin-modal-title" class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-xl">
+    <form id="checkin-form" class="flex flex-col gap-gutter-md">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="checkin-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Monthly Check-in</h2>
+          <p id="checkin-modal-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Update your status and reflection.</p>
+        </div>
+        <button type="button" data-close-modal="checkin-modal" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <input type="hidden" id="checkin-res-id">
+      <input type="hidden" id="checkin-month-idx">
+      <input type="hidden" id="checkin-status-val">
+
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Status</span>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" data-status-pick="on_track" class="status-pick-btn flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-cerulean transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-cerulean" aria-hidden="true">trending_up</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">On Track</span>
+          </button>
+          <button type="button" data-status-pick="off_track" class="status-pick-btn flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-vibrant-coral transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-vibrant-coral" aria-hidden="true">pause_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Off Track</span>
+          </button>
+          <button type="button" data-status-pick="done" class="status-pick-btn flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-tropical-teal transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-tropical-teal" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Done</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="checkin-note-input" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Reflection note (optional)</label>
+        <textarea id="checkin-note-input" rows="3" maxlength="200" placeholder="What went well this month, or what got in the way?" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-cerulean focus:ring-cerulean"></textarea>
+      </div>
+
+      <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+        <button type="button" id="clear-checkin-btn" class="px-gutter-md py-gutter-sm rounded-md text-error font-label text-label-lg hover:bg-error-container">
+          <span data-design-text-token="label-lg">Clear Month</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-close-modal="checkin-modal" class="px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant font-label text-label-lg hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-cerulean">
+            <span data-design-text-token="label-lg">Save Check-in</span>
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Shareable Summary Card -->
+  <dialog id="share-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="share-modal-title" class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-xl">
+    <div class="flex flex-col gap-gutter-md">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="share-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">2027 Shareable Summary</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Celebrate your progress and copy a snapshot to share.</p>
+        </div>
+        <button type="button" data-close-modal="share-modal" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Sunny Share Card Preview -->
+      <div id="share-card-preview" class="rounded-xl p-gutter-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-lg bg-cerulean text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">wb_sunny</span>
+            </span>
+            <div>
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">My 2027 BrightYear</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Resolution Check-in Card</p>
+            </div>
+          </div>
+          <span id="share-score-pill" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums px-gutter-md py-gutter-xs rounded-full bg-tropical-teal text-light-on-primary">
+            0%
+          </span>
+        </div>
+
+        <ul id="share-resolutions-list" class="flex flex-col gap-gutter-sm">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+
+      <footer class="flex items-center justify-between gap-gutter-sm">
+        <span id="copy-feedback" data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary"></span>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-close-modal="share-modal" class="px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant font-label text-label-lg hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Close</span>
+          </button>
+          <button type="button" id="copy-summary-btn" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-cerulean">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-lg">Copy Summary</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'brightyear_resolutions_2027_v1';
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const DEFAULT_DATA = [
+        {
+          id: 'res-1',
+          title: 'Run a 10K',
+          why: 'Build morning stamina and feel energized outdoors.',
+          checkins: {
+            0: { status: 'done', note: 'Completed 3x/week base runs!' },
+            1: { status: 'on_track', note: 'Hit 6K comfortably in the park.' },
+            2: { status: 'on_track', note: 'Signed up for the spring 10K.' },
+            3: { status: 'done', note: 'Crossed the 10K finish line!' }
+          }
+        },
+        {
+          id: 'res-2',
+          title: 'Read 12 books',
+          why: 'Swap late-night scrolling for inspiring stories and ideas.',
+          checkins: {
+            0: { status: 'done', note: 'Finished Project Hail Mary.' },
+            1: { status: 'off_track', note: 'Busy month, only read 40 pages.' },
+            2: { status: 'on_track', note: 'Back on pace with audiobooks.' },
+            3: { status: 'on_track', note: 'Halfway through book #4.' }
+          }
+        },
+        {
+          id: 'res-3',
+          title: 'Build my first app',
+          why: 'Learn React + Vite by shipping a real tool people enjoy.',
+          checkins: {
+            0: { status: 'on_track', note: 'Sketched wireframes and picked Summer Dream colors.' },
+            1: { status: 'on_track', note: 'Built localStorage state and check-in modal.' },
+            2: { status: 'done', note: 'Deployed v1 and shared with friends!' },
+            3: { status: 'on_track', note: 'Adding yearly momentum chart.' }
+          }
+        }
+      ];
+
+      function loadResolutions() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveResolutions(list) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      let resolutions = loadResolutions();
+      let searchQuery = '';
+
+      const quickGoalList = document.getElementById('quick-goal-list');
+      const overallScoreBadge = document.getElementById('overall-score-badge');
+      const progressSubtitle = document.getElementById('progress-subtitle');
+      const progressCounts = document.getElementById('progress-counts');
+      const progressBarDone = document.getElementById('progress-bar-done');
+      const progressBarOntrack = document.getElementById('progress-bar-ontrack');
+      const streakPill = document.getElementById('streak-pill');
+      const chartContainer = document.getElementById('momentum-chart-container');
+      const chartTooltip = document.getElementById('chart-tooltip');
+      const resolutionsGrid = document.getElementById('resolutions-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      const resolutionModal = document.getElementById('resolution-modal');
+      const resolutionForm = document.getElementById('resolution-form');
+      const resModalTitle = document.getElementById('res-modal-title');
+      const resIdInput = document.getElementById('res-id-input');
+      const resTitleInput = document.getElementById('res-title-input');
+      const resWhyInput = document.getElementById('res-why-input');
+
+      const checkinModal = document.getElementById('checkin-modal');
+      const checkinForm = document.getElementById('checkin-form');
+      const checkinModalTitle = document.getElementById('checkin-modal-title');
+      const checkinModalSubtitle = document.getElementById('checkin-modal-subtitle');
+      const checkinResId = document.getElementById('checkin-res-id');
+      const checkinMonthIdx = document.getElementById('checkin-month-idx');
+      const checkinStatusVal = document.getElementById('checkin-status-val');
+      const checkinNoteInput = document.getElementById('checkin-note-input');
+
+      const shareModal = document.getElementById('share-modal');
+      const shareScorePill = document.getElementById('share-score-pill');
+      const shareResolutionsList = document.getElementById('share-resolutions-list');
+      const copyFeedback = document.getElementById('copy-feedback');
+
+      function computeStats() {
+        let totalLogged = 0;
+        let doneCount = 0;
+        let onTrackCount = 0;
+        let offTrackCount = 0;
+
+        resolutions.forEach(function (res) {
+          Object.values(res.checkins || {}).forEach(function (entry) {
+            if (!entry || !entry.status) return;
+            totalLogged++;
+            if (entry.status === 'done') doneCount++;
+            else if (entry.status === 'on_track') onTrackCount++;
+            else if (entry.status === 'off_track') offTrackCount++;
+          });
+        });
+
+        const positiveCount = doneCount + onTrackCount;
+        const score = totalLogged > 0 ? Math.round((positiveCount / totalLogged) * 100) : 0;
+        return { totalLogged, doneCount, onTrackCount, offTrackCount, positiveCount, score };
+      }
+
+      function renderProgressCard(stats) {
+        overallScoreBadge.textContent = stats.score + '%';
+        progressSubtitle.textContent = stats.totalLogged > 0
+          ? stats.positiveCount + ' of ' + stats.totalLogged + ' check-ins are On Track or Done'
+          : 'Log your first monthly check-in below';
+        progressCounts.textContent = stats.doneCount + ' Done • ' + stats.onTrackCount + ' On Track';
+
+        const donePct = stats.totalLogged > 0 ? (stats.doneCount / stats.totalLogged) * 100 : 0;
+        const onTrackPct = stats.totalLogged > 0 ? (stats.onTrackCount / stats.totalLogged) * 100 : 0;
+        progressBarDone.style.width = donePct.toFixed(1) + '%';
+        progressBarOntrack.style.width = onTrackPct.toFixed(1) + '%';
+
+        streakPill.textContent = stats.score >= 75 ? 'Sunny streak!' : stats.score >= 50 ? 'Steady pace' : 'Fresh start';
+
+        quickGoalList.innerHTML = '';
+        resolutions.slice(0, 4).forEach(function (res) {
+          const entries = Object.values(res.checkins || {});
+          const wins = entries.filter(function (e) { return e.status === 'done' || e.status === 'on_track'; }).length;
+          const hasDone = entries.some(function (e) { return e.status === 'done'; });
+
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-gutter-sm py-gutter-xs';
+          li.innerHTML =
+            '<div class="flex items-center gap-gutter-sm min-w-0">' +
+              '<span class="material-symbols-outlined text-headline-md ' + (hasDone ? 'text-tropical-teal' : 'text-cerulean') + '" aria-hidden="true">' +
+                (hasDone ? 'check_circle' : 'radio_button_unchecked') +
+              '</span>' +
+              '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">' + escapeHtml(res.title) + '</span>' +
+            '</div>' +
+            '<span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface-variant shrink-0">' + wins + '/12</span>';
+          quickGoalList.appendChild(li);
+        });
+      }
+
+      function renderChart() {
+        const monthlyScores = MONTHS.map(function (_, idx) {
+          let total = 0;
+          let positive = 0;
+          resolutions.forEach(function (res) {
+            const c = res.checkins && res.checkins[idx];
+            if (c && c.status) {
+              total++;
+              if (c.status === 'done' || c.status === 'on_track') positive++;
+            }
+          });
+          if (total === 0) return { pct: 18, logged: 0, positive: 0 };
+          return { pct: Math.max(20, Math.round((positive / total) * 100)), logged: total, positive: positive };
+        });
+
+        const width = 620;
+        const height = 190;
+        const padLeft = 20;
+        const padRight = 20;
+        const padTop = 24;
+        const padBottom = 34;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const step = plotW / 12;
+
+        let barsSvg = '';
+        let points = [];
+        let labelsSvg = '';
+
+        monthlyScores.forEach(function (m, i) {
+          const cx = padLeft + step * i + step / 2;
+          const barW = 22;
+          const barH = (m.pct / 100) * plotH;
+          const barY = padTop + plotH - barH;
+          const barFill = m.logged === 0 ? '#E5E4C5' : (m.pct >= 75 ? '#00AFB9' : '#FED9B7');
+
+          barsSvg += '<rect class="chart-bar cursor-pointer" data-month="' + i + '" x="' + (cx - barW / 2) + '" y="' + barY + '" width="' + barW + '" height="' + barH + '" rx="8" fill="' + barFill + '" />';
+          const lineY = Math.max(padTop + 6, barY - 12);
+          points.push(cx + ',' + lineY);
+
+          labelsSvg += '<text x="' + cx + '" y="' + (height - 10) + '" text-anchor="middle" fill="#3F484E" font-family="Spline Sans, sans-serif" font-size="12" font-weight="600">' + MONTHS[i] + '</text>';
+        });
+
+        let dotsSvg = '';
+        points.forEach(function (pt, i) {
+          const coords = pt.split(',');
+          const logged = monthlyScores[i].logged;
+          dotsSvg += '<circle class="chart-dot cursor-pointer" data-month="' + i + '" cx="' + coords[0] + '" cy="' + coords[1] + '" r="5" fill="' + (logged > 0 ? '#0081A7' : '#F07167') + '" stroke="#FFFFFF" stroke-width="2" />';
+        });
+
+        chartContainer.innerHTML =
+          '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full h-auto" role="img" aria-label="Yearly momentum bar and line chart">' +
+            barsSvg +
+            '<polyline fill="none" stroke="#0081A7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + points.join(' ') + '" />' +
+            dotsSvg +
+            labelsSvg +
+          '</svg>';
+
+        chartContainer.querySelectorAll('[data-month]').forEach(function (el) {
+          el.addEventListener('mouseenter', function () {
+            const idx = Number(el.getAttribute('data-month'));
+            const m = monthlyScores[idx];
+            chartTooltip.textContent = m.logged > 0
+              ? MONTHS[idx] + ': ' + m.positive + '/' + m.logged + ' On Track or Done (' + m.pct + '%)'
+              : MONTHS[idx] + ': No check-ins logged yet';
+            chartTooltip.hidden = false;
+          });
+          el.addEventListener('mouseleave', function () {
+            chartTooltip.hidden = true;
+          });
+        });
+      }
+
+      function renderGrid() {
+        const filtered = resolutions.filter(function (res) {
+          if (!searchQuery) return true;
+          const q = searchQuery.toLowerCase();
+          return res.title.toLowerCase().includes(q) || res.why.toLowerCase().includes(q);
+        });
+
+        resolutionsGrid.innerHTML = '';
+        emptyState.hidden = filtered.length > 0;
+
+        filtered.forEach(function (res) {
+          const card = document.createElement('article');
+          card.setAttribute('data-component-id', 'card-action');
+          card.setAttribute('data-component-type', 'card');
+          card.setAttribute('data-component-variant', 'action');
+          card.className = 'rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md';
+
+          const headerHtml =
+            '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-gutter-sm">' +
+              '<div class="flex flex-col gap-gutter-xs">' +
+                '<h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">' + escapeHtml(res.title) + '</h3>' +
+                '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-prose">' + escapeHtml(res.why) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-xs shrink-0">' +
+                '<button type="button" data-edit-res="' + res.id + '" aria-label="Edit ' + escapeHtml(res.title) + '" class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-cerulean hover:border-cerulean flex items-center justify-center transition-colors duration-state-change">' +
+                  '<span class="material-symbols-outlined text-title-sm" aria-hidden="true">edit</span>' +
+                '</button>' +
+                '<button type="button" data-delete-res="' + res.id + '" aria-label="Delete ' + escapeHtml(res.title) + '" class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-error hover:border-error flex items-center justify-center transition-colors duration-state-change">' +
+                  '<span class="material-symbols-outlined text-title-sm" aria-hidden="true">delete</span>' +
+                '</button>' +
+              '</div>' +
+            '</div>';
+
+          let monthsHtml = '<div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-gutter-sm">';
+          MONTHS.forEach(function (monthLabel, mIdx) {
+            const entry = res.checkins && res.checkins[mIdx];
+            const status = entry ? entry.status : '';
+            let pillClass = 'bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface-variant hover:border-cerulean';
+            let iconName = 'add';
+
+            if (status === 'done') {
+              pillClass = 'bg-success-container border-tropical-teal text-on-success-container';
+              iconName = 'check_circle';
+            } else if (status === 'on_track') {
+              pillClass = 'bg-light-primary-container border-cerulean text-light-on-primary-container';
+              iconName = 'trending_up';
+            } else if (status === 'off_track') {
+              pillClass = 'bg-warning-container border-vibrant-coral text-on-warning-container';
+              iconName = 'pause_circle';
+            }
+
+            const hasNote = entry && entry.note;
+            monthsHtml +=
+              '<button type="button" data-checkin-res="' + res.id + '" data-checkin-month="' + mIdx + '" class="flex flex-col items-center justify-center gap-1 py-gutter-sm px-gutter-xs rounded-lg border transition-transform duration-state-change hover:-translate-y-0.5 ' + pillClass + '">' +
+                '<span data-design-text-token="label-sm" class="font-label text-label-sm">' + monthLabel + '</span>' +
+                '<span class="material-symbols-outlined text-headline-md" aria-hidden="true">' + iconName + '</span>' +
+                (hasNote ? '<span class="w-1.5 h-1.5 rounded-full bg-cerulean"></span>' : '') +
+              '</button>';
+          });
+          monthsHtml += '</div>';
+
+          card.innerHTML = headerHtml + monthsHtml;
+          resolutionsGrid.appendChild(card);
+        });
+
+        resolutionsGrid.querySelectorAll('[data-edit-res]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openResolutionModal(btn.getAttribute('data-edit-res'));
+          });
+        });
+
+        resolutionsGrid.querySelectorAll('[data-delete-res]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-delete-res');
+            resolutions = resolutions.filter(function (r) { return r.id !== id; });
+            saveResolutions(resolutions);
+            renderAll();
+          });
+        });
+
+        resolutionsGrid.querySelectorAll('[data-checkin-res]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openCheckinModal(btn.getAttribute('data-checkin-res'), Number(btn.getAttribute('data-checkin-month')));
+          });
+        });
+      }
+
+      function renderAll() {
+        const stats = computeStats();
+        renderProgressCard(stats);
+        renderChart();
+        renderGrid();
+      }
+
+      function openResolutionModal(editId) {
+        if (editId) {
+          const item = resolutions.find(function (r) { return r.id === editId; });
+          if (!item) return;
+          resModalTitle.textContent = 'Edit Resolution';
+          resIdInput.value = item.id;
+          resTitleInput.value = item.title;
+          resWhyInput.value = item.why;
+        } else {
+          resModalTitle.textContent = 'New Resolution';
+          resIdInput.value = '';
+          resTitleInput.value = '';
+          resWhyInput.value = '';
+        }
+        resolutionModal.showModal();
+      }
+
+      function setStatusPickerUI(status) {
+        checkinStatusVal.value = status;
+        document.querySelectorAll('.status-pick-btn').forEach(function (btn) {
+          const pick = btn.getAttribute('data-status-pick');
+          if (pick === status) {
+            btn.classList.add('ring-2', 'ring-cerulean', 'bg-light-primary-container');
+          } else {
+            btn.classList.remove('ring-2', 'ring-cerulean', 'bg-light-primary-container');
+          }
+        });
+      }
+
+      function openCheckinModal(resId, monthIdx) {
+        const item = resolutions.find(function (r) { return r.id === resId; });
+        if (!item) return;
+        const existing = (item.checkins && item.checkins[monthIdx]) || { status: 'on_track', note: '' };
+        checkinResId.value = resId;
+        checkinMonthIdx.value = String(monthIdx);
+        checkinModalTitle.textContent = MONTHS[monthIdx] + ' Check-in — ' + item.title;
+        checkinModalSubtitle.textContent = item.why;
+        checkinNoteInput.value = existing.note || '';
+        setStatusPickerUI(existing.status || 'on_track');
+        checkinModal.showModal();
+      }
+
+      function openShareModal() {
+        const stats = computeStats();
+        shareScorePill.textContent = stats.score + '%';
+        shareResolutionsList.innerHTML = '';
+        copyFeedback.textContent = '';
+
+        resolutions.forEach(function (res) {
+          const entries = Object.values(res.checkins || {});
+          const wins = entries.filter(function (e) { return e.status === 'done' || e.status === 'on_track'; }).length;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant';
+          li.innerHTML =
+            '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">' + escapeHtml(res.title) + '</span>' +
+            '<span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-cerulean">' + wins + '/12 mo</span>';
+          shareResolutionsList.appendChild(li);
+        });
+        shareModal.showModal();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Event Listeners
+      document.getElementById('open-add-btn').addEventListener('click', function () { openResolutionModal(null); });
+      document.getElementById('rail-add-btn').addEventListener('click', function () { openResolutionModal(null); });
+      document.getElementById('empty-add-btn').addEventListener('click', function () { openResolutionModal(null); });
+      document.getElementById('open-share-btn').addEventListener('click', openShareModal);
+
+      document.getElementById('search-input').addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        renderGrid();
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById(btn.getAttribute('data-close-modal')).close();
+        });
+      });
+
+      document.querySelectorAll('.status-pick-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setStatusPickerUI(btn.getAttribute('data-status-pick'));
+        });
+      });
+
+      resolutionForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = resIdInput.value;
+        const title = resTitleInput.value.trim();
+        const why = resWhyInput.value.trim();
+        if (!title || !why) return;
+
+        if (id) {
+          resolutions = resolutions.map(function (r) {
+            return r.id === id ? Object.assign({}, r, { title: title, why: why }) : r;
+          });
+        } else {
+          resolutions.unshift({
+            id: 'res-' + Date.now(),
+            title: title,
+            why: why,
+            checkins: {}
+          });
+        }
+        saveResolutions(resolutions);
+        resolutionModal.close();
+        renderAll();
+      });
+
+      checkinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const resId = checkinResId.value;
+        const mIdx = Number(checkinMonthIdx.value);
+        const status = checkinStatusVal.value || 'on_track';
+        const note = checkinNoteInput.value.trim();
+
+        resolutions = resolutions.map(function (r) {
+          if (r.id !== resId) return r;
+          const nextCheckins = Object.assign({}, r.checkins);
+          nextCheckins[mIdx] = { status: status, note: note };
+          return Object.assign({}, r, { checkins: nextCheckins });
+        });
+        saveResolutions(resolutions);
+        checkinModal.close();
+        renderAll();
+      });
+
+      document.getElementById('clear-checkin-btn').addEventListener('click', function () {
+        const resId = checkinResId.value;
+        const mIdx = Number(checkinMonthIdx.value);
+        resolutions = resolutions.map(function (r) {
+          if (r.id !== resId) return r;
+          const nextCheckins = Object.assign({}, r.checkins);
+          delete nextCheckins[mIdx];
+          return Object.assign({}, r, { checkins: nextCheckins });
+        });
+        saveResolutions(resolutions);
+        checkinModal.close();
+        renderAll();
+      });
+
+      document.getElementById('copy-summary-btn').addEventListener('click', function () {
+        const stats = computeStats();
+        const lines = ['BrightYear 2027 Progress: ' + stats.score + '%'].concat(
+          resolutions.map(function (r) {
+            const wins = Object.values(r.checkins || {}).filter(function (e) {
+              return e.status === 'done' || e.status === 'on_track';
+            }).length;
+            return '• ' + r.title + ' (' + wins + '/12 months)';
+          })
+        );
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyFeedback.textContent = 'Copied to clipboard!';
+          }).catch(function () {
+            copyFeedback.textContent = 'Ready to share!';
+          });
+        } else {
+          copyFeedback.textContent = 'Ready to share!';
+        }
+      });
+
+      document.querySelectorAll('[data-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-nav');
+          if (target === 'summary') openShareModal();
+          else if (target === 'grid') document.getElementById('yearly-overview-section').scrollIntoView({ behavior: 'smooth' });
+          else document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>
