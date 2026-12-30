@@ -4,23 +4,25 @@
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 
+  /* Surfaces and text */
   --color-page: #fefded;
   --color-sheet: #ffffff;
-  --color-ink: #0b3142;
-  --color-muted: #48606c;
+  --color-cream: #fdfcdc;
+  --color-ink: #131d22;
+  --color-muted: #3f484e;
   --color-line: #dae4eb;
+  /* Palette */
   --color-primary: #006482;
   --color-cerulean: #0081a7;
   --color-teal: #00afb9;
   --color-coral: #f07167;
-  --color-sun: #ffc93c;
-  --color-sun-tint: #fff0b3;
   --color-apricot: #fed9b7;
-  --color-danger: #a53a33;
-  --color-danger-tint: #ffe4df;
-  --color-tint-sky: #e1f4ff;
-  --color-tint-peach: #ffecdb;
-  --color-tint-mint: #d9f7f3;
+  /* Tints: mint for Done, sky for On Track, apricot for Off Track */
+  --color-mint: #c5faff;
+  --color-mint-soft: #e8fdff;
+  --color-sky: #e1f4ff;
+  --color-danger: #ba1a1a;
+  --color-danger-tint: #ffdad6;
 }
 
 @layer base {
@@ -28,18 +30,19 @@
   body { @apply bg-page text-ink font-sans antialiased; }
   button:not(:disabled), label { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-  dialog::backdrop { background: rgb(11 49 66 / 0.5); }
+  dialog::backdrop { background: rgb(19 29 34 / 0.45); }
 }
 
 @layer components {
+  .card { @apply rounded-3xl border border-line bg-sheet p-4 shadow-sm sm:p-6; }
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition disabled:cursor-default disabled:opacity-40 not-disabled:active:scale-95;
   }
   .btn-primary { @apply bg-primary text-white hover:bg-ink; }
-  .btn-quiet { @apply border border-line bg-sheet hover:border-primary hover:bg-tint-sky; }
+  .btn-quiet { @apply border border-line bg-sheet hover:border-primary hover:bg-sky; }
   .btn-danger { @apply bg-danger text-white hover:bg-ink; }
   .icon-btn {
-    @apply grid size-11 place-items-center rounded-full bg-sheet text-muted transition-colors not-disabled:hover:bg-primary not-disabled:hover:text-white disabled:opacity-40;
+    @apply grid size-11 place-items-center rounded-full border border-line bg-sheet text-muted transition-colors not-disabled:hover:bg-primary not-disabled:hover:text-white disabled:opacity-40;
   }
   .field {
     @apply mt-1.5 block w-full rounded-xl border border-muted/60 bg-sheet px-3 py-2.5 text-base placeholder:text-muted;

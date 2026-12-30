@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { CheckInDialog } from './components/CheckInDialog'
 import { DeleteDialog } from './components/DeleteDialog'
 import { Icon } from './components/Icon'
+import { Mark, MARK_STYLE } from './components/Mark'
+import { MonthChart } from './components/MonthChart'
 import { ResolutionDialog } from './components/ResolutionDialog'
 import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
 import { Sunrise } from './components/Sunrise'
-import { YearStats } from './components/YearStats'
-import { cellState, doneMonth, monthName, yearScore } from './lib/model'
+import { YourProgress } from './components/YourProgress'
+import { cellState, doneMonth, monthName, STATUS_LABEL, yearScore } from './lib/model'
 import { useResolutions, useToday } from './lib/useResolutions'
 
 type Open =
@@ -17,13 +19,10 @@ type Open =
   | { kind: 'share' }
 
 const IDEAS = [
-  { title: 'Run a 10K', style: 'bg-coral' },
-  { title: 'Read 12 books', style: 'bg-sun' },
-  { title: 'Build my first app', style: 'bg-teal' },
+  { title: 'Run a 10K', style: 'bg-apricot' },
+  { title: 'Read 12 books', style: 'bg-sky' },
+  { title: 'Build my first app', style: 'bg-mint' },
 ]
-
-/** Decoration only: neighbouring cards get different backgrounds. */
-const TINTS = ['bg-tint-sky', 'bg-tint-peach', 'bg-tint-mint']
 
 export default function App() {
   const today = useToday()
@@ -54,7 +53,7 @@ export default function App() {
         </p>
       )}
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-sun-tint to-apricot px-5 pt-6 pb-60 sm:min-h-88 sm:px-10 sm:pt-9 sm:pb-28">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-cream to-apricot px-5 pt-6 pb-60 sm:min-h-88 sm:px-10 sm:pt-9 sm:pb-28">
         <Sunrise score={score} />
         <h1 className="font-semibold">Resolution Tracker</h1>
         <div className="mt-1 flex items-center gap-4">
@@ -74,7 +73,7 @@ export default function App() {
       </header>
 
       {suggestNextYear && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-sun px-5 py-4 sm:px-6">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-apricot px-5 py-4 sm:px-6">
           <p className="font-semibold">{today.year + 1} is almost here. Set your resolutions before it starts.</p>
           <button type="button" className="btn btn-primary" onClick={() => setYear(today.year + 1)}>Plan {today.year + 1}</button>
         </div>
@@ -104,7 +103,7 @@ export default function App() {
                   {due.map((r) => (
                     <li key={r.id} className="max-w-full">
                       <button type="button" onClick={() => setOpen({ kind: 'checkin', id: r.id, month: today.month })}
-                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-sun focus-visible:outline-sun">
+                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-apricot focus-visible:outline-apricot">
                         <span className="sr-only">Check in: </span>{r.title}
                       </button>
                     </li>
@@ -113,27 +112,40 @@ export default function App() {
               </section>
             )}
 
-            {score !== null && <YearStats list={list} today={today} />}
-
-            <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-3xl font-bold">Your year</h2>
-                <p className="text-muted">{year > today.year ? `Check-ins open in January ${year}.` : 'Select a month to add or change check-ins.'}</p>
-              </div>
-              <div className="flex gap-2">
-                <button type="button" className="btn btn-quiet" onClick={() => setOpen({ kind: 'share' })}><Icon name="share" />Share</button>
-                <button type="button" className="btn btn-primary" onClick={() => setOpen({ kind: 'add' })}><Icon name="plus" />Add resolution</button>
-              </div>
+            <div className={`grid gap-4 sm:gap-6 lg:grid-cols-12 ${due.length > 0 ? 'mt-6' : ''}`}>
+              <div className={`min-w-0 ${score === null ? 'lg:col-span-12' : 'lg:col-span-5'}`}><YourProgress list={list} /></div>
+              {score !== null && <div className="min-w-0 lg:col-span-7"><MonthChart list={list} today={today} /></div>}
             </div>
 
-            <section aria-label={`${year} overview`} className="space-y-4">
-              {list.map((r, i) => (
-                <ResolutionRow key={r.id} resolution={r} today={today} tint={TINTS[i % TINTS.length]!}
-                  onCheckIn={(month) => setOpen({ kind: 'checkin', id: r.id, month })}
-                  onEdit={() => setOpen({ kind: 'edit', id: r.id })}
-                  onDelete={() => setOpen({ kind: 'delete', id: r.id })} />
-              ))}
-            </section>
+            <div className="card mt-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-3xl font-bold">Your year</h2>
+                  <p className="text-muted">{year > today.year ? `Check-ins open in January ${year}.` : 'Select a month to add or change check-ins.'}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" className="btn btn-quiet" onClick={() => setOpen({ kind: 'share' })}><Icon name="share" />Share</button>
+                  <button type="button" className="btn btn-primary" onClick={() => setOpen({ kind: 'add' })}><Icon name="plus" />Add resolution</button>
+                </div>
+              </div>
+
+              <ul aria-label="Status key" className="mb-4 flex flex-wrap gap-2 text-sm font-semibold">
+                {(['done', 'on', 'off'] as const).map((s) => (
+                  <li key={s} className={`flex items-center gap-1.5 rounded-full px-3 py-1 ${MARK_STYLE[s]}`}>
+                    <Mark status={s} className="size-3.5" />{STATUS_LABEL[s]}
+                  </li>
+                ))}
+              </ul>
+
+              <section aria-label={`${year} overview`} className="space-y-4">
+                {list.map((r) => (
+                  <ResolutionRow key={r.id} resolution={r} today={today}
+                    onCheckIn={(month) => setOpen({ kind: 'checkin', id: r.id, month })}
+                    onEdit={() => setOpen({ kind: 'edit', id: r.id })}
+                    onDelete={() => setOpen({ kind: 'delete', id: r.id })} />
+                ))}
+              </section>
+            </div>
           </>
         )}
       </main>

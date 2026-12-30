@@ -4,8 +4,8 @@ import { cellState, MONTH_INDEXES, progressText, type Resolution, type Today, ye
 const W = 1080
 const PAD = 80
 const ROW = 168
-const INK = '#0b3142'
-const MUTED = '#48606c'
+const INK = '#131d22'
+const MUTED = '#3f484e'
 const DISPLAY = '"Bricolage Grotesque Variable", sans-serif'
 const BODY = '"Figtree Variable", sans-serif'
 
@@ -20,7 +20,7 @@ const SUN = { x: W - 210, y: 160, r: 100 }
 
 function drawSunrise(ctx: CanvasRenderingContext2D) {
   const sky = ctx.createLinearGradient(0, 0, 0, 340)
-  sky.addColorStop(0, '#fff0b3')
+  sky.addColorStop(0, '#fdfcdc')
   sky.addColorStop(1, '#fed9b7')
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, W, 340)
@@ -36,12 +36,12 @@ function drawSunrise(ctx: CanvasRenderingContext2D) {
     ctx.lineTo(SUN.x + Math.cos(a) * end, SUN.y + Math.sin(a) * end)
     ctx.stroke()
   }
-  ctx.fillStyle = '#ffc93c'
+  ctx.fillStyle = '#f07167'
   ctx.beginPath()
   ctx.arc(SUN.x, SUN.y, SUN.r, 0, Math.PI * 2)
   ctx.fill()
 
-  const waves: [string, number, number][] = [['#f07167', 268, -26], ['#00afb9', 290, 24], ['#0081a7', 315, -18]]
+  const waves: [string, number, number][] = [['#00afb9', 268, -26], ['#0081a7', 290, 24], ['#006482', 315, -18]]
   for (const [color, y, bend] of waves) {
     ctx.fillStyle = color
     ctx.beginPath()
@@ -101,8 +101,11 @@ export async function drawShareCard(canvas: HTMLCanvasElement, year: number, lis
       const x = PAD + m * (size + gap)
       ctx.beginPath()
       ctx.roundRect(x, y + 24, size, size, 20)
-      ctx.fillStyle = { on: '#00afb9', off: '#f07167', done: '#ffc93c', carried: '#fff0b3', open: '#e1f4ff', future: '#e1f4ff' }[state]
+      ctx.fillStyle = { on: '#e1f4ff', off: '#fed9b7', done: '#c5faff', carried: '#e8fdff', open: '#fdfcdc', future: '#fdfcdc' }[state]
       ctx.fill()
+      ctx.strokeStyle = { on: '#0081a7', off: '#f07167', done: '#00afb9', carried: '#99dfe3', open: '#dae4eb', future: '#dae4eb' }[state]
+      ctx.lineWidth = 2
+      ctx.stroke()
       if (state !== 'on' && state !== 'off' && state !== 'done') continue
       const scale = (size * 0.6) / 24
       ctx.save()

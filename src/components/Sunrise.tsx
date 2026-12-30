@@ -20,7 +20,7 @@ export function Sunrise({ score }: { score: number | null }) {
             <line key={a} x1="100" y1={i % 2 ? 14 : 5} x2="100" y2="22" transform={`rotate(${a} 100 100)`}
               className="stroke-coral" strokeWidth="7" strokeLinecap="round" />
           ))}
-          <circle cx="100" cy="100" r="68" className="fill-sun" />
+          <circle cx="100" cy="100" r="68" className="fill-coral" />
         </svg>
         {score !== null && (
           <p className="relative text-center">
@@ -31,9 +31,9 @@ export function Sunrise({ score }: { score: number | null }) {
       </div>
 
       <svg viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 w-full">
-        <path d="M0 45C150 5 300 5 450 40S800 85 950 45s180-30 250-10v85H0z" className="fill-coral" />
-        <path d="M0 65c200 35 350 25 550-5s400-15 650 20v40H0z" className="fill-teal" />
-        <path d="M0 95c200-30 420-20 620 0s400 10 580-15v40H0z" className="fill-cerulean" />
+        <path d="M0 45C150 5 300 5 450 40S800 85 950 45s180-30 250-10v85H0z" className="fill-teal" />
+        <path d="M0 65c200 35 350 25 550-5s400-15 650 20v40H0z" className="fill-cerulean" />
+        <path d="M0 95c200-30 420-20 620 0s400 10 580-15v40H0z" className="fill-primary" />
       </svg>
     </div>
   )

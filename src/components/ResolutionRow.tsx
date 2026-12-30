@@ -6,7 +6,6 @@ import { Icon } from './Icon'
 import { Mark, MARK_STYLE } from './Mark'
 
 interface Props {
-  tint: string
   resolution: Resolution
   today: Today
   onCheckIn: (month: number) => void
@@ -14,7 +13,7 @@ interface Props {
   onDelete: () => void
 }
 
-function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint' | 'onEdit' | 'onDelete'> & { month: number }) {
+function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEdit' | 'onDelete'> & { month: number }) {
   const state = cellState(r, month, today)
   const entries = monthCheckIns(r, month)
   const notes = entries.map((c) => c.note).filter(Boolean)
@@ -28,9 +27,9 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint
   const style = hasStatus
     ? `${MARK_STYLE[state]} not-disabled:hover:-translate-y-0.5`
     : {
-        future: 'bg-white/50 text-muted',
-        open: 'border-2 border-dashed border-muted/50 bg-white hover:border-primary hover:text-primary',
-        carried: 'bg-sun-tint text-ink',
+        future: 'border border-line bg-white/50 text-muted',
+        open: 'border border-muted/40 bg-white hover:border-primary hover:text-primary',
+        carried: 'border border-teal/40 bg-mint-soft text-ink',
       }[state]
   return (
     <li>
@@ -54,11 +53,11 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint
 }
 
 export function ResolutionRow(props: Props) {
-  const { resolution: r, tint, today, onCheckIn, onEdit, onDelete } = props
+  const { resolution: r, today, onCheckIn, onEdit, onDelete } = props
   const notes = MONTH_INDEXES.flatMap((month) =>
     monthCheckIns(r, month).filter((c) => c.note).map((c) => ({ id: c.id, month, note: c.note })))
   return (
-    <article className={`rounded-3xl p-4 sm:p-6 ${tint}`}>
+    <article className="rounded-3xl border border-line bg-cream p-4 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="font-display text-2xl leading-tight font-bold break-words">{r.title}</h3>
