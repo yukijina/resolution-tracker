@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CheckInDialog } from './components/CheckInDialog'
 import { DeleteDialog } from './components/DeleteDialog'
+import { BottleArt, LighthouseArt } from './components/FooterArt'
 import { Icon } from './components/Icon'
 import { Mark, MARK_STYLE } from './components/Mark'
 import { MonthChart } from './components/MonthChart'
@@ -46,7 +47,7 @@ export default function App() {
     due.length === 0 && today.month === 11 && year === today.year && !years.includes(today.year + 1)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
+    <div className="mx-auto max-w-6xl px-4 pt-4 pb-10 sm:px-6 sm:pt-6">
       {problem && (
         <p role="alert" className="mb-6 rounded-2xl bg-danger-tint px-4 py-3 font-semibold text-danger">
           {problem === 'unavailable'
@@ -155,6 +156,15 @@ export default function App() {
           </>
         )}
       </main>
+
+      <footer className="mt-16 flex flex-col items-center justify-center gap-4 text-center text-sm text-muted sm:flex-row sm:gap-6">
+        <BottleArt className="size-14 shrink-0" />
+        <p className="max-w-2xl text-balance">
+          Your resolutions are saved right here in this browser using localStorage, not in a cloud database. If you open
+          this site in a different browser or on another device, you won’t see them there.
+        </p>
+        <LighthouseArt className="size-14 shrink-0" />
+      </footer>
 
       {open?.kind === 'add' && (
         <ResolutionDialog year={year} initialTitle={open.title} onClose={close} onSave={(title, why) => add(year, title, why)} />
