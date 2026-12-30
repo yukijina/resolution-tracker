@@ -23,6 +23,18 @@
   --color-sky: #e1f4ff;
   --color-danger: #ba1a1a;
   --color-danger-tint: #ffdad6;
+
+  --animate-bob: bob 5s ease-in-out infinite;
+  @keyframes bob {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: translateY(-2px) rotate(3deg); }
+  }
+}
+
+/* Each wave sets its own --sway distance. */
+@keyframes sway {
+  0%, 100% { transform: translateX(calc(var(--sway) * -1)); }
+  50% { transform: translate(var(--sway), -4px); }
 }
 
 @layer base {
@@ -50,5 +62,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }

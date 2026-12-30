@@ -4,6 +4,7 @@ import { DeleteDialog } from './components/DeleteDialog'
 import { Icon } from './components/Icon'
 import { Mark, MARK_STYLE } from './components/Mark'
 import { MonthChart } from './components/MonthChart'
+import { PaperBoat } from './components/PaperBoat'
 import { ResolutionDialog } from './components/ResolutionDialog'
 import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
@@ -38,6 +39,7 @@ export default function App() {
   const score = yearScore(list)
   const doneCount = list.filter((r) => doneMonth(r) !== null).length
   const due = year === today.year ? list.filter((r) => cellState(r, today.month, today) === 'open') : []
+  const voyageMonth = year === today.year ? today.month : year < today.year ? 11 : 0
   const selected = open && 'id' in open ? resolutions.find((r) => r.id === open.id) : undefined
   // Waits for this month's check-ins, so only one prompt shows at a time.
   const suggestNextYear =
@@ -54,7 +56,7 @@ export default function App() {
       )}
 
       <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-cream to-apricot px-5 pt-6 pb-60 sm:min-h-88 sm:px-10 sm:pt-9 sm:pb-28">
-        <Sunrise score={score} />
+        <Sunrise score={score} month={voyageMonth} />
         <h1 className="font-semibold">Resolution Tracker</h1>
         <div className="mt-1 flex items-center gap-4">
           <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight sm:text-8xl lg:text-9xl">{year}</p>
@@ -81,18 +83,21 @@ export default function App() {
 
       <main className="mt-6">
         {list.length === 0 ? (
-          <section className="rounded-3xl border border-line bg-sheet px-5 py-8 sm:px-10 sm:py-12">
-            <h2 className="max-w-lg font-display text-3xl font-bold text-balance">What do you want to do in {year}?</h2>
-            <p className="mt-3 max-w-lg text-muted">
-              Pick a few resolutions and write down why each one matters. Then check in once a month to see how the year is going.
-            </p>
-            <button type="button" className="btn btn-primary mt-6" onClick={() => setOpen({ kind: 'add' })}>Add a resolution</button>
-            <p className="mt-8 text-sm font-semibold">Or start from an idea</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {IDEAS.map(({ title, style }) => (
-                <button key={title} type="button" className={`btn ${style} hover:-translate-y-0.5`} onClick={() => setOpen({ kind: 'add', title })}>{title}</button>
-              ))}
+          <section className="flex items-center justify-between gap-8 rounded-3xl border border-line bg-sheet px-5 py-8 sm:px-10 sm:py-12">
+            <div className="min-w-0">
+              <h2 className="max-w-lg font-display text-3xl font-bold text-balance">What do you want to do in {year}?</h2>
+              <p className="mt-3 max-w-lg text-muted">
+                Pick a few resolutions and write down why each one matters. Then check in once a month to see how the year is going.
+              </p>
+              <button type="button" className="btn btn-primary mt-6" onClick={() => setOpen({ kind: 'add' })}>Add a resolution</button>
+              <p className="mt-8 text-sm font-semibold">Or start from an idea</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {IDEAS.map(({ title, style }) => (
+                  <button key={title} type="button" className={`btn ${style} hover:-translate-y-0.5`} onClick={() => setOpen({ kind: 'add', title })}>{title}</button>
+                ))}
+              </div>
             </div>
+            <PaperBoat className="hidden w-56 shrink-0 md:block lg:mr-6 lg:w-80" />
           </section>
         ) : (
           <>

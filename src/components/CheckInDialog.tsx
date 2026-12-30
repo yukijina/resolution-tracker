@@ -3,6 +3,7 @@ import { type CheckIn, monthCheckIns, monthName, type Resolution, type Status, S
 import { Icon } from './Icon'
 import { Mark, MARK_STYLE } from './Mark'
 import { closeDialog, Modal } from './Modal'
+import { WeatherScene } from './WeatherScene'
 
 interface Props {
   resolution: Resolution
@@ -92,10 +93,8 @@ function CheckInForm({ question, checkIn, onSave, onBack }: FormProps) {
               <input type="radio" name="status" value={option} required className="sr-only"
                 autoFocus={option === (checkIn?.status ?? 'on')}
                 checked={status === option} onChange={() => setStatus(option)} />
-              <span className={`grid size-12 place-items-center rounded-full ${MARK_STYLE[option]}`}>
-                <Mark status={option} />
-              </span>
-              {STATUS_LABEL[option]}
+              <WeatherScene status={option} />
+              <span className="flex items-center gap-1"><Mark status={option} className="size-3.5" />{STATUS_LABEL[option]}</span>
             </label>
           ))}
         </div>
