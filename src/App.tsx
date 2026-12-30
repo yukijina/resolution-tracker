@@ -57,8 +57,9 @@ export default function App() {
 
       <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-cream to-apricot px-5 pt-6 pb-60 sm:min-h-88 sm:px-10 sm:pt-9 sm:pb-28">
         <Sunrise score={score} month={voyageMonth} />
-        <h1 className="font-semibold">Resolution Tracker</h1>
-        <div className="mt-1 flex items-center gap-4">
+        <h1 className="font-display text-3xl font-bold">Set Sail</h1>
+        <p className="mt-1 max-w-xs text-pretty sm:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
+        <div className="mt-4 flex items-center gap-4">
           <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight sm:text-8xl lg:text-9xl">{year}</p>
           <div className="flex flex-col gap-1.5">
             <button type="button" className="icon-btn" aria-label={`Go to ${year + 1}`} disabled={year >= maxYear} onClick={() => setYear(year + 1)}><Icon name="up" /></button>
