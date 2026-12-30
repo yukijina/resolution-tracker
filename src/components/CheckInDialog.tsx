@@ -1,58 +1,114 @@
-import { useState } from 'react'
-import { type CheckIn, monthName, type Resolution, type Status, STATUS_LABEL } from '../lib/model'
+import { useRef, useState } from 'react'
+import { type CheckIn, monthCheckIns, monthName, type Resolution, type Status, STATUS_LABEL } from '../lib/model'
+import { Icon } from './Icon'
 import { Mark, MARK_STYLE } from './Mark'
 import { closeDialog, Modal } from './Modal'
 
 interface Props {
   resolution: Resolution
   month: number
-  onSave: (checkIn: CheckIn | null) => void
+  onAdd: (status: Status, note: string) => void
+  onEdit: (checkIn: CheckIn) => void
+  onDelete: (checkInId: string) => void
   onClose: () => void
 }
 
 const OPTIONS: Status[] = ['on', 'off', 'done']
 
-export function CheckInDialog({ resolution, month, onSave, onClose }: Props) {
-  const existing = resolution.checkIns[month]
-  const [status, setStatus] = useState<Status | null>(existing?.status ?? null)
-  const [note, setNote] = useState(existing?.note ?? '')
+/** Lists the month's check-ins. An empty month goes straight to the form. */
+export function CheckInDialog({ resolution, month, onAdd, onEdit, onDelete, onClose }: Props) {
+  const entries = monthCheckIns(resolution, month)
+  const [view, setView] = useState<'list' | 'add' | CheckIn>(entries.length > 0 ? 'list' : 'add')
+  const addButton = useRef<HTMLButtonElement>(null)
+  const editing = typeof view === 'object' ? view : undefined
+
+  const removeEntry = (id: string) => {
+    onDelete(id)
+    if (entries.length === 1) setView('add')
+    // The button that had focus is about to disappear.
+    else addButton.current?.focus()
+  }
+
   return (
     <Modal title={resolution.title} onClose={onClose}>
       {resolution.why && <p className="mt-1.5 break-words text-muted">{resolution.why}</p>}
-      <form method="dialog" className="mt-5 space-y-5"
-        onSubmit={() => status && onSave({ status, note: note.trim() })}>
-        <fieldset>
-          <legend className="font-semibold">How did {monthName(month)} {resolution.year} go?</legend>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {OPTIONS.map((option) => (
-              <label key={option}
-                className="flex flex-col items-center gap-2 rounded-2xl border-2 border-line px-1 py-3 text-sm font-semibold transition-colors hover:border-muted has-checked:border-primary has-checked:bg-tint-sky has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
-                <input type="radio" name="status" value={option} required className="sr-only"
-                  checked={status === option} onChange={() => setStatus(option)} />
-                <span className={`grid size-12 place-items-center rounded-full ${MARK_STYLE[option]}`}>
-                  <Mark status={option} />
+      {view === 'list' ? (
+        <div className="mt-5">
+          <h3 className="font-semibold">{monthName(month)} {resolution.year} check-ins</h3>
+          <ul className="mt-2 space-y-2">
+            {entries.map((c, i) => (
+              <li key={c.id} className="flex items-start gap-3 rounded-2xl border border-line p-3">
+                <span className={`grid size-11 shrink-0 place-items-center rounded-full ${MARK_STYLE[c.status]}`}>
+                  <Mark status={c.status} />
                 </span>
-                {STATUS_LABEL[option]}
-              </label>
+                <div className="min-w-0 flex-1 self-center">
+                  <p className="font-semibold">{STATUS_LABEL[c.status]}</p>
+                  {c.note && <p className="text-sm break-words whitespace-pre-wrap text-muted">{c.note}</p>}
+                </div>
+                <div className="flex shrink-0">
+                  <button type="button" className="icon-btn" title="Edit" onClick={() => setView(c)}
+                    aria-label={`Edit check-in ${i + 1}, ${STATUS_LABEL[c.status]}`}><Icon name="edit" /></button>
+                  <button type="button" className="icon-btn" title="Delete" onClick={() => removeEntry(c.id)}
+                    aria-label={`Delete check-in ${i + 1}, ${STATUS_LABEL[c.status]}`}><Icon name="trash" /></button>
+                </div>
+              </li>
             ))}
-          </div>
-        </fieldset>
-        <label className="block font-semibold">
-          Note <span className="font-normal text-muted">(optional)</span>
-          <textarea className="field font-normal" rows={3} maxLength={280} value={note}
-            onChange={(e) => setNote(e.target.value)} placeholder="What helped, or what got in the way?" />
-        </label>
-        <div className="flex flex-wrap justify-end gap-2">
-          {existing && (
-            <button type="button" className="btn mr-auto px-2 text-danger underline underline-offset-4"
-              onClick={(e) => { onSave(null); closeDialog(e) }}>
-              Clear
+          </ul>
+          <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <button type="button" className="btn btn-quiet" onClick={closeDialog}>Close</button>
+            <button ref={addButton} type="button" className="btn btn-primary" onClick={() => setView('add')}>
+              <Icon name="plus" />Add another check-in
             </button>
-          )}
-          <button type="button" className="btn btn-quiet" onClick={closeDialog}>Cancel</button>
-          <button className="btn btn-primary">Save check-in</button>
+          </div>
         </div>
-      </form>
+      ) : (
+        <CheckInForm question={`How did ${monthName(month)} ${resolution.year} go?`} checkIn={editing}
+          onSave={(status, note) => (editing ? onEdit({ ...editing, status, note }) : onAdd(status, note))}
+          onBack={entries.length > 0 ? () => setView('list') : undefined} />
+      )}
     </Modal>
+  )
+}
+
+interface FormProps {
+  question: string
+  checkIn?: CheckIn
+  onSave: (status: Status, note: string) => void
+  /** Returns to the list. Without it, Cancel closes the dialog. */
+  onBack?: () => void
+}
+
+function CheckInForm({ question, checkIn, onSave, onBack }: FormProps) {
+  const [status, setStatus] = useState<Status | null>(checkIn?.status ?? null)
+  const [note, setNote] = useState(checkIn?.note ?? '')
+  return (
+    <form method="dialog" className="mt-5 space-y-5" onSubmit={() => status && onSave(status, note.trim())}>
+      <fieldset>
+        <legend className="font-semibold">{question}</legend>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {OPTIONS.map((option) => (
+            <label key={option}
+              className="flex flex-col items-center gap-2 rounded-2xl border-2 border-line px-1 py-3 text-sm font-semibold transition-colors hover:border-muted has-checked:border-primary has-checked:bg-tint-sky has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+              <input type="radio" name="status" value={option} required className="sr-only"
+                autoFocus={option === (checkIn?.status ?? 'on')}
+                checked={status === option} onChange={() => setStatus(option)} />
+              <span className={`grid size-12 place-items-center rounded-full ${MARK_STYLE[option]}`}>
+                <Mark status={option} />
+              </span>
+              {STATUS_LABEL[option]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="block font-semibold">
+        Note <span className="font-normal text-muted">(optional)</span>
+        <textarea className="field font-normal" rows={3} maxLength={280} value={note}
+          onChange={(e) => setNote(e.target.value)} placeholder="What helped, or what got in the way?" />
+      </label>
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" className="btn btn-quiet" onClick={onBack ?? closeDialog}>{onBack ? 'Back' : 'Cancel'}</button>
+        <button className="btn btn-primary">{checkIn ? 'Save changes' : 'Save check-in'}</button>
+      </div>
+    </form>
   )
 }

@@ -1,6 +1,6 @@
 # Resolution Tracker
 
-Set a few resolutions for the year, say why each one matters, and check in once a month.
+Set a few resolutions for the year, say why each one matters, and check in at least once a month.
 Everything is stored in your browser. There is no backend and no account.
 
 ## Run it
@@ -23,8 +23,9 @@ npm run dev
 ## How it works
 
 - **Score:** a resolution that is Done scores 100%. Otherwise it scores its share of check-ins that were On Track. The year is the average of the resolutions with at least one check-in, so skipped months don't lower it.
+- **Check-ins:** a month can hold any number of them, and each one counts towards the score. The month shows Done if any check-in is Done, otherwise the latest one.
 - **Months:** past and current months can be edited. Future months are locked.
-- **Storage:** `localStorage` key `resolution-tracker:v1`. Data that can't be read is copied to `resolution-tracker:unreadable-backup` before anything is overwritten.
+- **Storage:** `localStorage` key `resolution-tracker:v1`. Older data with one check-in per month is still read, and is converted on the next save. Data that can't be read is copied to `resolution-tracker:unreadable-backup` before anything is overwritten.
 - **Share card:** shows titles and statuses, never reasons or notes.
 
 | Path | Contents |

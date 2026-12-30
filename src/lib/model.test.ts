@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, yearScore } from './model'
 
-const make = (statuses: Partial<Record<number, Status>>, year = 2026): Resolution => ({
+const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
   checkIns: Object.fromEntries(
-    Object.entries(statuses).map(([m, status]) => [m, { status: status!, note: 'private note' }]),
+    Object.entries(statuses).map(([m, value]) => [
+      m, [value!].flat().map((status, i) => ({ id: `${m}-${i}`, status, note: 'private note' })),
+    ]),
   ),
 })
 const june = { year: 2026, month: 5 }
@@ -18,6 +20,10 @@ describe('scores', () => {
   it('is the share of check-ins on track', () => {
     expect(resolutionScore(make({ 0: 'on', 1: 'off', 2: 'on', 3: 'on' }))).toBe(75)
   })
+  it('counts every check-in in a month', () => {
+    expect(resolutionScore(make({ 0: ['on', 'off', 'on'], 1: 'on' }))).toBe(75)
+    expect(resolutionScore(make({ 0: ['off', 'done', 'off'] }))).toBe(100)
+  })
   it('is 100 once done, whatever came before', () => {
     expect(resolutionScore(make({ 0: 'off', 1: 'off', 2: 'done' }))).toBe(100)
   })
@@ -30,6 +36,11 @@ describe('scores', () => {
 describe('year stats', () => {
   it('counts check-ins by status', () => {
     expect(statusCounts([make({ 0: 'on', 1: 'off' }), make({ 0: 'on', 1: 'done' })])).toEqual({ on: 2, off: 1, done: 1 })
+  })
+  it('counts every check-in by status, but each resolution once per month', () => {
+    const list = [make({ 0: ['off', 'on'] }), make({ 0: ['on', 'off', 'off'] })]
+    expect(statusCounts(list)).toEqual({ on: 2, off: 3, done: 0 })
+    expect(monthTally(list, 0, june)).toEqual({ good: 1, total: 2 })
   })
   it('tallies a month, counting finished resolutions up to today only', () => {
     const list = [make({ 0: 'done' }), make({ 3: 'off' }), make({})]
@@ -46,6 +57,11 @@ describe('cellState', () => {
     expect(cellState(r, 6, june)).toBe('future')
     expect(cellState(make({}, 2027), 0, june)).toBe('future')
     expect(cellState(make({}, 2025), 11, june)).toBe('open')
+  })
+  it('shows the latest of several check-ins, unless one is Done', () => {
+    expect(cellState(make({ 0: ['on', 'off'] }), 0, june)).toBe('off')
+    expect(cellState(make({ 0: ['off', 'on'] }), 0, june)).toBe('on')
+    expect(cellState(make({ 0: ['done', 'off'] }), 0, june)).toBe('done')
   })
   it('carries Done forward without replacing real check-ins', () => {
     const r = make({ 2: 'done', 4: 'on' })

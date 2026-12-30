@@ -1,6 +1,7 @@
 export type Status = 'on' | 'off' | 'done'
 
 export interface CheckIn {
+  id: string
   status: Status
   note: string
 }
@@ -10,8 +11,8 @@ export interface Resolution {
   year: number
   title: string
   why: string
-  /** Keyed by month index, 0 (January) to 11 (December). */
-  checkIns: Partial<Record<number, CheckIn>>
+  /** Keyed by month index, 0 (January) to 11 (December). Each month is oldest first. */
+  checkIns: Partial<Record<number, CheckIn[]>>
 }
 
 export interface Today {
@@ -41,21 +42,27 @@ export function isFuture(year: number, month: number, today: Today) {
   return year > today.year || (year === today.year && month > today.month)
 }
 
+export const monthCheckIns = (r: Resolution, month: number): CheckIn[] => r.checkIns[month] ?? []
+export const allCheckIns = (r: Resolution): CheckIn[] => MONTH_INDEXES.flatMap((m) => monthCheckIns(r, m))
+
 /** The first month marked Done, or null. */
 export function doneMonth(r: Resolution): number | null {
-  return MONTH_INDEXES.find((m) => r.checkIns[m]?.status === 'done') ?? null
+  return MONTH_INDEXES.find((m) => monthCheckIns(r, m).some((c) => c.status === 'done')) ?? null
 }
 
+/** A month with several check-ins shows Done if any of them is, otherwise the latest one. */
 export function cellState(r: Resolution, month: number, today: Today): CellState {
-  const entry = r.checkIns[month]
-  if (entry) return entry.status
+  const entries = monthCheckIns(r, month)
+  if (entries.some((c) => c.status === 'done')) return 'done'
+  const latest = entries.at(-1)
+  if (latest) return latest.status
   const done = doneMonth(r)
   if (done !== null && month > done) return 'carried'
   return isFuture(r.year, month, today) ? 'future' : 'open'
 }
 
 export function counts(r: Resolution) {
-  const entries = Object.values(r.checkIns).filter((c) => c !== undefined)
+  const entries = allCheckIns(r)
   return {
     total: entries.length,
     onTrack: entries.filter((c) => c.status !== 'off').length,
@@ -66,7 +73,7 @@ export function counts(r: Resolution) {
 export function statusCounts(list: Resolution[]): Record<Status, number> {
   const totals = { on: 0, off: 0, done: 0 }
   for (const r of list) {
-    for (const c of Object.values(r.checkIns)) if (c) totals[c.status]++
+    for (const c of allCheckIns(r)) totals[c.status]++
   }
   return totals
 }

@@ -3,7 +3,10 @@ import type { Resolution } from './model'
 import { BACKUP_KEY, load, save, STORAGE_KEY } from './storage'
 
 const sample: Resolution[] = [
-  { id: 'a', year: 2026, title: 'Read 12 books', why: 'Quiet evenings', checkIns: { 0: { status: 'on', note: 'Two down' }, 11: { status: 'done', note: '' } } },
+  { id: 'a', year: 2026, title: 'Read 12 books', why: 'Quiet evenings', checkIns: {
+    0: [{ id: 'c1', status: 'on', note: 'Two down' }, { id: 'c2', status: 'off', note: 'Slow week' }],
+    11: [{ id: 'c3', status: 'done', note: '' }],
+  } },
 ]
 let store: Map<string, string>
 
@@ -22,9 +25,24 @@ it('round-trips resolutions and check-ins', () => {
   expect(load()).toEqual({ resolutions: sample, problem: null })
 })
 
+it('reads version 1 data, which had one check-in per month', () => {
+  store.set(STORAGE_KEY, JSON.stringify({ version: 1, resolutions: [
+    { id: 'a', year: 2026, title: 'Run a 10K', why: '', checkIns: { 0: { status: 'on', note: 'Hi' }, 2: { status: 'done', note: '' } } },
+  ] }))
+  const { resolutions, problem } = load()
+  expect(problem).toBeNull()
+  expect(resolutions[0]!.checkIns).toEqual({
+    0: [{ id: '0-0', status: 'on', note: 'Hi' }],
+    2: [{ id: '2-0', status: 'done', note: '' }],
+  })
+  save(resolutions)
+  expect(load()).toEqual({ resolutions, problem: null })
+})
+
 it.each([
   'not json',
-  '{"version":2,"resolutions":[]}',
+  '{"version":3,"resolutions":[]}',
+  '{"version":2,"resolutions":[{"id":"a","year":2026,"title":"t","checkIns":{"0":{"status":"on"}}}]}',
   '{"version":1,"resolutions":[{"id":"a"}]}',
   '{"version":1,"resolutions":[{"id":"a","year":2026,"title":"t","checkIns":{"12":{"status":"on"}}}]}',
 ])('keeps a backup of data it cannot read: %s', (raw) => {

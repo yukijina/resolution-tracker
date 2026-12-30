@@ -1,5 +1,5 @@
 import {
-  cellState, isFuture, MONTH_INDEXES, monthName, monthShort, progressText,
+  cellState, isFuture, MONTH_INDEXES, monthCheckIns, monthName, monthShort, progressText,
   type Resolution, STATUS_LABEL, type Today,
 } from '../lib/model'
 import { Icon } from './Icon'
@@ -16,11 +16,14 @@ interface Props {
 
 function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint' | 'onEdit' | 'onDelete'> & { month: number }) {
   const state = cellState(r, month, today)
-  const note = r.checkIns[month]?.note
+  const entries = monthCheckIns(r, month)
+  const notes = entries.map((c) => c.note).filter(Boolean)
   const isNow = r.year === today.year && month === today.month
   const hasStatus = state === 'on' || state === 'off' || state === 'done'
   const description = hasStatus
-    ? STATUS_LABEL[state] + (note ? ', has a note' : '')
+    ? STATUS_LABEL[state]
+      + (entries.length > 1 ? `, ${entries.length} check-ins` : '')
+      + (notes.length > 1 ? `, ${notes.length} notes` : notes.length === 1 ? ', has a note' : '')
     : { future: 'not open yet', open: 'no check-in', carried: 'already done' }[state]
   const style = hasStatus
     ? `${MARK_STYLE[state]} not-disabled:hover:-translate-y-0.5`
@@ -32,7 +35,7 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint
   return (
     <li>
       <button type="button" disabled={!hasStatus && isFuture(r.year, month, today)} onClick={() => onCheckIn(month)}
-        aria-label={`${r.title}, ${monthName(month)}: ${description}`} title={note || undefined}
+        aria-label={`${r.title}, ${monthName(month)}: ${description}`} title={notes.join('\n') || undefined}
         className={`relative flex h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl transition ${style} ${isNow ? 'outline-2 outline-offset-2 outline-ink focus-visible:outline-primary' : ''}`}>
         <span className={`text-xs ${isNow ? 'font-extrabold' : 'font-semibold'}`}>{monthShort(month)}</span>
         <span className="grid size-5 place-items-center">
@@ -41,7 +44,10 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint
           {state === 'open' && <Icon name="plus" className="size-4" />}
           {state === 'future' && <span className="size-1.5 rounded-full bg-muted/40" />}
         </span>
-        {note && <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-current" />}
+        {entries.length > 1 && (
+          <span className="absolute right-1.5 bottom-1.5 text-[0.6875rem] leading-none font-bold tabular-nums">×{entries.length}</span>
+        )}
+        {notes.length > 0 && <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-current" />}
       </button>
     </li>
   )
@@ -49,7 +55,8 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'tint
 
 export function ResolutionRow(props: Props) {
   const { resolution: r, tint, today, onCheckIn, onEdit, onDelete } = props
-  const notes = MONTH_INDEXES.filter((m) => r.checkIns[m]?.note)
+  const notes = MONTH_INDEXES.flatMap((month) =>
+    monthCheckIns(r, month).filter((c) => c.note).map((c) => ({ id: c.id, month, note: c.note })))
   return (
     <article className={`rounded-3xl p-4 sm:p-6 ${tint}`}>
       <div className="flex items-start justify-between gap-4">
@@ -72,10 +79,10 @@ export function ResolutionRow(props: Props) {
             {notes.length} {notes.length === 1 ? 'note' : 'notes'}
           </summary>
           <dl className="space-y-2 pb-1">
-            {notes.map((m) => (
-              <div key={m} className="flex gap-3">
-                <dt className="w-8 shrink-0 font-semibold">{monthShort(m)}</dt>
-                <dd className="min-w-0 break-words whitespace-pre-wrap text-muted">{r.checkIns[m]?.note}</dd>
+            {notes.map(({ id, month, note }) => (
+              <div key={id} className="flex gap-3">
+                <dt className="w-8 shrink-0 font-semibold">{monthShort(month)}</dt>
+                <dd className="min-w-0 break-words whitespace-pre-wrap text-muted">{note}</dd>
               </div>
             ))}
           </dl>

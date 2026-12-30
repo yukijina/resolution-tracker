@@ -27,7 +27,7 @@ const TINTS = ['bg-tint-sky', 'bg-tint-peach', 'bg-tint-mint']
 
 export default function App() {
   const today = useToday()
-  const { resolutions, problem, add, edit, remove, setCheckIn } = useResolutions()
+  const { resolutions, problem, add, edit, remove, addCheckIn, editCheckIn, removeCheckIn } = useResolutions()
   const [year, setYear] = useState(today.year)
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
@@ -118,7 +118,7 @@ export default function App() {
             <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-3xl font-bold">Your year</h2>
-                <p className="text-muted">{year > today.year ? `Check-ins open in January ${year}.` : 'Select a month to check in or change it.'}</p>
+                <p className="text-muted">{year > today.year ? `Check-ins open in January ${year}.` : 'Select a month to add or change check-ins.'}</p>
               </div>
               <div className="flex gap-2">
                 <button type="button" className="btn btn-quiet" onClick={() => setOpen({ kind: 'share' })}><Icon name="share" />Share</button>
@@ -149,7 +149,9 @@ export default function App() {
       )}
       {open?.kind === 'checkin' && selected && (
         <CheckInDialog resolution={selected} month={open.month} onClose={close}
-          onSave={(checkIn) => setCheckIn(selected.id, open.month, checkIn)} />
+          onAdd={(status, note) => addCheckIn(selected.id, open.month, status, note)}
+          onEdit={(checkIn) => editCheckIn(selected.id, open.month, checkIn)}
+          onDelete={(checkInId) => removeCheckIn(selected.id, open.month, checkInId)} />
       )}
       {open?.kind === 'share' && <ShareDialog year={year} resolutions={list} today={today} onClose={close} />}
     </div>

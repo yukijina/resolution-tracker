@@ -1,5 +1,6 @@
 import type { CheckIn, Resolution, Status } from './model'
 
+/** The v1 in the key is only a name. The version of the data is stored inside it. */
 export const STORAGE_KEY = 'resolution-tracker:v1'
 export const BACKUP_KEY = 'resolution-tracker:unreadable-backup'
 
@@ -7,21 +8,25 @@ const STATUSES: Status[] = ['on', 'off', 'done']
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-function parseCheckIns(value: unknown): Resolution['checkIns'] {
+function parseCheckIn(entry: unknown, fallbackId: string): CheckIn {
+  if (!isObject(entry) || !STATUSES.includes(entry.status as Status)) throw new Error('Invalid check-in')
+  return {
+    id: typeof entry.id === 'string' ? entry.id : fallbackId,
+    status: entry.status as Status,
+    note: typeof entry.note === 'string' ? entry.note : '',
+  }
+}
+
+/** Version 1 held a single check-in per month. Version 2 holds a list. */
+function parseCheckIns(value: unknown, version: 1 | 2): Resolution['checkIns'] {
   if (!isObject(value)) throw new Error('Invalid check-ins')
-  const result: Partial<Record<number, CheckIn>> = {}
+  const result: Resolution['checkIns'] = {}
   for (const [key, entry] of Object.entries(value)) {
     const month = Number(key)
-    if (
-      !Number.isInteger(month) || month < 0 || month > 11 ||
-      !isObject(entry) || !STATUSES.includes(entry.status as Status)
-    ) {
-      throw new Error('Invalid check-in')
-    }
-    result[month] = {
-      status: entry.status as Status,
-      note: typeof entry.note === 'string' ? entry.note : '',
-    }
+    if (!Number.isInteger(month) || month < 0 || month > 11) throw new Error('Invalid month')
+    const entries: unknown = version === 1 ? [entry] : entry
+    if (!Array.isArray(entries)) throw new Error('Invalid check-ins')
+    if (entries.length > 0) result[month] = entries.map((e, i) => parseCheckIn(e, `${month}-${i}`))
   }
   return result
 }
@@ -29,9 +34,10 @@ function parseCheckIns(value: unknown): Resolution['checkIns'] {
 /** Throws on anything it does not recognise, so the caller can keep a backup. */
 export function parse(raw: string): Resolution[] {
   const data: unknown = JSON.parse(raw)
-  if (!isObject(data) || data.version !== 1 || !Array.isArray(data.resolutions)) {
+  if (!isObject(data) || (data.version !== 1 && data.version !== 2) || !Array.isArray(data.resolutions)) {
     throw new Error('Unrecognised data')
   }
+  const version = data.version
   return data.resolutions.map((r: unknown) => {
     if (
       !isObject(r) || typeof r.id !== 'string' ||
@@ -44,13 +50,13 @@ export function parse(raw: string): Resolution[] {
       year: r.year as number,
       title: r.title,
       why: typeof r.why === 'string' ? r.why : '',
-      checkIns: parseCheckIns(r.checkIns),
+      checkIns: parseCheckIns(r.checkIns, version),
     }
   })
 }
 
 export const serialize = (resolutions: Resolution[]) =>
-  JSON.stringify({ version: 1, resolutions })
+  JSON.stringify({ version: 2, resolutions })
 
 export type StorageProblem = 'unreadable' | 'unavailable' | null
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CheckIn, Resolution, Today } from './model'
+import { type CheckIn, monthCheckIns, type Resolution, type Status, type Today } from './model'
 import { load, parse, save, STORAGE_KEY, type StorageProblem } from './storage'
 
 // crypto.randomUUID is missing on plain http, such as a phone opening the dev server.
@@ -41,18 +41,28 @@ export function useResolutions() {
 
   const remove = (id: string) => change((list) => list.filter((r) => r.id !== id))
 
-  const setCheckIn = (id: string, month: number, checkIn: CheckIn | null) =>
+  const changeMonth = (id: string, month: number, fn: (entries: CheckIn[]) => CheckIn[]) =>
     change((list) =>
       list.map((r) => {
         if (r.id !== id) return r
         const checkIns = { ...r.checkIns }
-        if (checkIn) checkIns[month] = checkIn
+        const entries = fn(monthCheckIns(r, month))
+        if (entries.length > 0) checkIns[month] = entries
         else delete checkIns[month]
         return { ...r, checkIns }
       }),
     )
 
-  return { resolutions, problem, add, edit, remove, setCheckIn }
+  const addCheckIn = (id: string, month: number, status: Status, note: string) =>
+    changeMonth(id, month, (entries) => [...entries, { id: newId(), status, note }])
+
+  const editCheckIn = (id: string, month: number, checkIn: CheckIn) =>
+    changeMonth(id, month, (entries) => entries.map((c) => (c.id === checkIn.id ? checkIn : c)))
+
+  const removeCheckIn = (id: string, month: number, checkInId: string) =>
+    changeMonth(id, month, (entries) => entries.filter((c) => c.id !== checkInId))
+
+  return { resolutions, problem, add, edit, remove, addCheckIn, editCheckIn, removeCheckIn }
 }
 
 const readToday = (): Today => {
