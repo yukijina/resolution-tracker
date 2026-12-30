@@ -1,0 +1,36 @@
+# Resolution Tracker
+
+Set a few resolutions for the year, say why each one matters, and check in once a month.
+Everything is stored in your browser. There is no backend and no account.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+`npm test` runs the unit tests. `npm run build` type-checks and writes a static site to `dist/`.
+
+## Stack
+
+- **Vite, React and TypeScript.** The types cover the saved data, where a mistake would cost someone their history.
+- **Tailwind CSS v4**, through its Vite plugin. The theme is in `src/index.css`.
+- **Vitest** for scoring and storage.
+- **No React Router.** The app is one screen plus dialogs. Add it if pages need their own URL.
+- **No state, form, date or image library.** React state, native `<dialog>` and form validation, and canvas are enough.
+
+## How it works
+
+- **Score:** a resolution that is Done scores 100%. Otherwise it scores its share of check-ins that were On Track. The year is the average of the resolutions with at least one check-in, so skipped months don't lower it.
+- **Months:** past and current months can be edited. Future months are locked.
+- **Storage:** `localStorage` key `resolution-tracker:v1`. Data that can't be read is copied to `resolution-tracker:unreadable-backup` before anything is overwritten.
+- **Share card:** shows titles and statuses, never reasons or notes.
+
+| Path | Contents |
+| --- | --- |
+| `src/lib/model.ts` | Types, month states, scoring |
+| `src/lib/storage.ts` | Load, validate, save |
+| `src/lib/useResolutions.ts` | State, saving, syncing between tabs |
+| `src/lib/shareCard.ts` | Draws the PNG |
+| `src/components/` | Dialogs and the 12-month row |

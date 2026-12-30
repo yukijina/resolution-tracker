@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  --color-desk: #e8edf5;
+  --color-sheet: #ffffff;
+  --color-ink: #17203d;
+  --color-muted: #56607d;
+  --color-line: #ccd5e4;
+  --color-track: #2b59e0;
+  --color-off: #c63a1e;
+  --color-off-tint: #fdeee9;
+  --color-star: #ffc531;
+  --color-star-tint: #fff3d1;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-desk text-ink font-sans antialiased; }
+  button:not(:disabled), label { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-track); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(23 32 61 / 0.5); }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold transition-colors disabled:cursor-default disabled:opacity-40;
+  }
+  .btn-primary { @apply bg-ink text-white hover:bg-track; }
+  .btn-quiet { @apply border border-line bg-sheet hover:border-ink; }
+  .btn-danger { @apply bg-off text-white hover:bg-ink; }
+  .field {
+    @apply mt-1.5 block w-full rounded-lg border border-muted/60 bg-sheet px-3 py-2.5 text-base placeholder:text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

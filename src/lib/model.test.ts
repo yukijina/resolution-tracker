@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import { cellState, progressText, resolutionScore, type Resolution, type Status, summaryText, yearScore } from './model'
+
+const make = (statuses: Partial<Record<number, Status>>, year = 2026): Resolution => ({
+  id: 'x', year, title: 'Run a 10K', why: 'private reason',
+  checkIns: Object.fromEntries(
+    Object.entries(statuses).map(([m, status]) => [m, { status: status!, note: 'private note' }]),
+  ),
+})
+const june = { year: 2026, month: 5 }
+
+describe('scores', () => {
+  it('has no score before the first check-in', () => {
+    expect(resolutionScore(make({}))).toBeNull()
+    expect(yearScore([])).toBeNull()
+    expect(yearScore([make({})])).toBeNull()
+  })
+  it('is the share of check-ins on track', () => {
+    expect(resolutionScore(make({ 0: 'on', 1: 'off', 2: 'on', 3: 'on' }))).toBe(75)
+  })
+  it('is 100 once done, whatever came before', () => {
+    expect(resolutionScore(make({ 0: 'off', 1: 'off', 2: 'done' }))).toBe(100)
+  })
+  it('averages only resolutions with check-ins', () => {
+    expect(yearScore([make({ 0: 'on' }), make({ 0: 'off' }), make({})])).toBe(50)
+    expect(yearScore([make({ 0: 'done' }), make({ 0: 'on', 1: 'off', 2: 'off' })])).toBe(67)
+  })
+})
+
+describe('cellState', () => {
+  it('opens past and current months and locks later ones', () => {
+    const r = make({})
+    expect(cellState(r, 0, june)).toBe('open')
+    expect(cellState(r, 5, june)).toBe('open')
+    expect(cellState(r, 6, june)).toBe('future')
+    expect(cellState(make({}, 2027), 0, june)).toBe('future')
+    expect(cellState(make({}, 2025), 11, june)).toBe('open')
+  })
+  it('carries Done forward without replacing real check-ins', () => {
+    const r = make({ 2: 'done', 4: 'on' })
+    expect(cellState(r, 1, june)).toBe('open')
+    expect(cellState(r, 2, june)).toBe('done')
+    expect(cellState(r, 3, june)).toBe('carried')
+    expect(cellState(r, 4, june)).toBe('on')
+    expect(cellState(r, 11, june)).toBe('carried')
+  })
+})
+
+it('describes progress and leaves private text out of the summary', () => {
+  expect(progressText(make({ 4: 'done' }))).toBe('Done in May')
+  const text = summaryText(2026, [make({ 0: 'on', 1: 'off' })])
+  expect(text).toBe('My 2026 resolutions: 50%\n• Run a 10K: 1 of 2 check-ins on track')
+})

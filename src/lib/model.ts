@@ -1,0 +1,91 @@
+export type Status = 'on' | 'off' | 'done'
+
+export interface CheckIn {
+  status: Status
+  note: string
+}
+
+export interface Resolution {
+  id: string
+  year: number
+  title: string
+  why: string
+  /** Keyed by month index, 0 (January) to 11 (December). */
+  checkIns: Partial<Record<number, CheckIn>>
+}
+
+export interface Today {
+  year: number
+  month: number
+}
+
+export const STATUS_LABEL: Record<Status, string> = {
+  on: 'On Track',
+  off: 'Off Track',
+  done: 'Done',
+}
+
+export const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+] as const
+
+export const MONTH_INDEXES = MONTHS.map((_, i) => i)
+export const monthName = (m: number) => MONTHS[m] ?? ''
+export const monthShort = (m: number) => monthName(m).slice(0, 3)
+
+/** 'carried' is a month with no check-in of its own, after the resolution was done. */
+export type CellState = Status | 'future' | 'open' | 'carried'
+
+export function isFuture(year: number, month: number, today: Today) {
+  return year > today.year || (year === today.year && month > today.month)
+}
+
+/** The first month marked Done, or null. */
+export function doneMonth(r: Resolution): number | null {
+  return MONTH_INDEXES.find((m) => r.checkIns[m]?.status === 'done') ?? null
+}
+
+export function cellState(r: Resolution, month: number, today: Today): CellState {
+  const entry = r.checkIns[month]
+  if (entry) return entry.status
+  const done = doneMonth(r)
+  if (done !== null && month > done) return 'carried'
+  return isFuture(r.year, month, today) ? 'future' : 'open'
+}
+
+export function counts(r: Resolution) {
+  const entries = Object.values(r.checkIns).filter((c) => c !== undefined)
+  return {
+    total: entries.length,
+    onTrack: entries.filter((c) => c.status !== 'off').length,
+  }
+}
+
+/** 100 once done, otherwise the share of check-ins that were On Track. Null before any check-in. */
+export function resolutionScore(r: Resolution): number | null {
+  if (doneMonth(r) !== null) return 100
+  const { total, onTrack } = counts(r)
+  return total === 0 ? null : (onTrack / total) * 100
+}
+
+/** Average of the resolutions that have a score, rounded. */
+export function yearScore(list: Resolution[]): number | null {
+  const scores = list.map(resolutionScore).filter((s) => s !== null)
+  if (scores.length === 0) return null
+  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+}
+
+export function progressText(r: Resolution): string {
+  const done = doneMonth(r)
+  if (done !== null) return `Done in ${monthName(done)}`
+  const { total, onTrack } = counts(r)
+  if (total === 0) return 'No check-ins yet'
+  return `${onTrack} of ${total} check-ins on track`
+}
+
+export function summaryText(year: number, list: Resolution[]): string {
+  const score = yearScore(list)
+  const lines = list.map((r) => `${doneMonth(r) !== null ? '★' : '•'} ${r.title}: ${progressText(r)}`)
+  return [`My ${year} resolutions${score === null ? '' : `: ${score}%`}`, ...lines].join('\n')
+}
