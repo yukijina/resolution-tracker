@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type CheckIn, monthCheckIns, type Resolution, type Status, type Today } from './model'
+import { capitalizeFirst, type CheckIn, monthCheckIns, type Resolution, type Status, type Today } from './model'
 import { load, parse, save, STORAGE_KEY, type StorageProblem } from './storage'
 
 // crypto.randomUUID is missing on plain http, such as a phone opening the dev server.
@@ -34,10 +34,10 @@ export function useResolutions() {
   }, [])
 
   const add = (year: number, title: string, why: string) =>
-    change((list) => [...list, { id: newId(), year, title, why, checkIns: {} }])
+    change((list) => [...list, { id: newId(), year, title: capitalizeFirst(title), why, checkIns: {} }])
 
   const edit = (id: string, title: string, why: string) =>
-    change((list) => list.map((r) => (r.id === id ? { ...r, title, why } : r)))
+    change((list) => list.map((r) => (r.id === id ? { ...r, title: capitalizeFirst(title), why } : r)))
 
   const remove = (id: string) => change((list) => list.filter((r) => r.id !== id))
 

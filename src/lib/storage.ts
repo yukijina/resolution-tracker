@@ -1,4 +1,4 @@
-import type { CheckIn, Resolution, Status } from './model'
+import { capitalizeFirst, type CheckIn, type Resolution, type Status } from './model'
 
 /** The v1 in the key is only a name. The version of the data is stored inside it. */
 export const STORAGE_KEY = 'resolution-tracker:v1'
@@ -48,7 +48,7 @@ export function parse(raw: string): Resolution[] {
     return {
       id: r.id,
       year: r.year as number,
-      title: r.title,
+      title: capitalizeFirst(r.title),
       why: typeof r.why === 'string' ? r.why : '',
       checkIns: parseCheckIns(r.checkIns, version),
     }

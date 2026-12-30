@@ -20,6 +20,9 @@ export interface Today {
   month: number
 }
 
+/** Uppercases the first character and leaves the rest as typed. */
+export const capitalizeFirst = (text: string) => text.replace(/^./u, (c) => c.toUpperCase())
+
 export const STATUS_LABEL: Record<Status, string> = {
   on: 'On Track',
   off: 'Off Track',

@@ -25,6 +25,11 @@ it('round-trips resolutions and check-ins', () => {
   expect(load()).toEqual({ resolutions: sample, problem: null })
 })
 
+it('capitalizes titles saved in lowercase', () => {
+  save([{ ...sample[0]!, title: 'learn SQL' }])
+  expect(load().resolutions[0]!.title).toBe('Learn SQL')
+})
+
 it('reads version 1 data, which had one check-in per month', () => {
   store.set(STORAGE_KEY, JSON.stringify({ version: 1, resolutions: [
     { id: 'a', year: 2026, title: 'Run a 10K', why: '', checkIns: { 0: { status: 'on', note: 'Hi' }, 2: { status: 'done', note: '' } } },

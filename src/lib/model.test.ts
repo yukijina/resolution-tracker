@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearScore } from './model'
+import { capitalizeFirst, cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearScore } from './model'
 
 const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
@@ -10,6 +10,15 @@ const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026)
   ),
 })
 const june = { year: 2026, month: 5 }
+
+it.each([
+  ['read 12 books', 'Read 12 books'],
+  ['learn iOS and SQL', 'Learn iOS and SQL'],
+  ['Run a 10K', 'Run a 10K'],
+  ['élan vital', 'Élan vital'],
+  ['10k run', '10k run'],
+  ['', ''],
+])('capitalizes only the first letter: %s', (typed, shown) => expect(capitalizeFirst(typed)).toBe(shown))
 
 describe('scores', () => {
   it('has no score before the first check-in', () => {
