@@ -11,7 +11,7 @@ import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
 import { Sunrise } from './components/Sunrise'
 import { YourProgress } from './components/YourProgress'
-import { cellState, doneMonth, monthName, STATUS_LABEL, yearScore } from './lib/model'
+import { cellState, doneMonth, monthName, STATUS_LABEL, yearPages, yearScore } from './lib/model'
 import { useResolutions, useToday } from './lib/useResolutions'
 
 type Open =
@@ -29,14 +29,17 @@ const IDEAS = [
 export default function App() {
   const today = useToday()
   const { resolutions, problem, add, edit, remove, addCheckIn, editCheckIn, removeCheckIn } = useResolutions()
-  const [year, setYear] = useState(today.year)
+  const [chosenYear, setYear] = useState(today.year)
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
 
+  const pages = yearPages(resolutions, today)
+  // A past year loses its page when its last resolution is deleted.
+  const year = pages.includes(chosenYear) ? chosenYear : today.year
+  const previousYear = pages[pages.indexOf(year) - 1]
+  const nextYear = pages[pages.indexOf(year) + 1]
   const list = resolutions.filter((r) => r.year === year)
   const years = resolutions.map((r) => r.year)
-  const minYear = Math.min(today.year - 1, ...years)
-  const maxYear = Math.max(today.year + 1, ...years)
   const score = yearScore(list)
   const doneCount = list.filter((r) => doneMonth(r) !== null).length
   const due = year === today.year ? list.filter((r) => cellState(r, today.month, today) === 'open') : []
@@ -63,8 +66,8 @@ export default function App() {
         <div className="mt-4 flex items-center gap-4">
           <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight sm:text-8xl lg:text-9xl">{year}</p>
           <div className="flex flex-col gap-1.5">
-            <button type="button" className="icon-btn" aria-label={`Go to ${year + 1}`} disabled={year >= maxYear} onClick={() => setYear(year + 1)}><Icon name="up" /></button>
-            <button type="button" className="icon-btn" aria-label={`Go to ${year - 1}`} disabled={year <= minYear} onClick={() => setYear(year - 1)}><Icon name="down" /></button>
+            <button type="button" className="icon-btn" aria-label={nextYear ? `Go to ${nextYear}` : 'No later years'} disabled={!nextYear} onClick={() => nextYear && setYear(nextYear)}><Icon name="up" /></button>
+            <button type="button" className="icon-btn" aria-label={previousYear ? `Go to ${previousYear}` : 'No earlier years'} disabled={!previousYear} onClick={() => previousYear && setYear(previousYear)}><Icon name="down" /></button>
           </div>
         </div>
         <p className="mt-3 max-w-xs text-pretty">

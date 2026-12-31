@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capitalizeFirst, cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearScore } from './model'
+import { capitalizeFirst, cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearPages, yearScore } from './model'
 
 const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
@@ -19,6 +19,11 @@ it.each([
   ['10k run', '10k run'],
   ['', ''],
 ])('capitalizes only the first letter: %s', (typed, shown) => expect(capitalizeFirst(typed)).toBe(shown))
+
+it('gives past years a page only if they have a resolution', () => {
+  expect(yearPages([], june)).toEqual([2026, 2027])
+  expect(yearPages([make({}, 2026), make({}, 2023), make({}, 2023)], june)).toEqual([2023, 2026, 2027])
+})
 
 describe('scores', () => {
   it('has no score before the first check-in', () => {

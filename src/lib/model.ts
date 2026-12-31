@@ -45,6 +45,11 @@ export function isFuture(year: number, month: number, today: Today) {
   return year > today.year || (year === today.year && month > today.month)
 }
 
+/** Years that have a page, oldest first: this year, next year, and any other year with a resolution. */
+export function yearPages(list: Resolution[], today: Today): number[] {
+  return [...new Set([today.year, today.year + 1, ...list.map((r) => r.year)])].sort((a, b) => a - b)
+}
+
 export const monthCheckIns = (r: Resolution, month: number): CheckIn[] => r.checkIns[month] ?? []
 
 /** The first month marked Completed, or null. */
