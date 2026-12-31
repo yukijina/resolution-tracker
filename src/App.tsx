@@ -88,9 +88,11 @@ export default function App() {
           <section className="flex items-center justify-between gap-8 rounded-3xl border border-line bg-sheet px-5 py-8 sm:px-10 sm:py-12">
             <div className="min-w-0">
               <h2 className="max-w-lg font-display text-3xl font-bold text-balance">What do you want to do in {year}?</h2>
-              <p className="mt-3 max-w-lg text-muted">
-                Pick a few resolutions and write down why each one matters. Then check in once a month to see how the year is going.
-              </p>
+              <ol className="mt-3 max-w-lg list-decimal space-y-1.5 pl-5 text-muted marker:font-semibold">
+                <li>Add a few resolutions and write down why each one matters.</li>
+                <li>Check in at least once a month. Each month opens on its first day, and later months stay locked until then. Missed one? You can fill it in later.</li>
+                <li>Choose On Track, Off Track, or Completed, and add a note if you like.</li>
+              </ol>
               <button type="button" className="btn btn-primary mt-6" onClick={() => setOpen({ kind: 'add' })}>Add a resolution</button>
               <p className="mt-8 text-sm font-semibold">Or start from an idea</p>
               <div className="mt-2 flex flex-wrap gap-2">
