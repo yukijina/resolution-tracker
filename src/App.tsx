@@ -4,6 +4,7 @@ import { CheckInDialog } from './components/CheckInDialog'
 import { DeleteDialog } from './components/DeleteDialog'
 import { BottleArt, LighthouseArt } from './components/FooterArt'
 import { HarborArt } from './components/HarborArt'
+import { HeroImage } from './components/HeroImage'
 import { Icon } from './components/Icon'
 import { Mark, MARK_STYLE } from './components/Mark'
 import { MonthChart } from './components/MonthChart'
@@ -11,7 +12,6 @@ import { PaperBoat } from './components/PaperBoat'
 import { ResolutionDialog } from './components/ResolutionDialog'
 import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
-import { Sunrise } from './components/Sunrise'
 import { YourProgress } from './components/YourProgress'
 import { cellState, cheerText, doneMonth, monthName, type Resolution, STATUS_LABEL, yearPages, yearScore } from './lib/model'
 import { useResolutions, useToday } from './lib/useResolutions'
@@ -58,7 +58,6 @@ export default function App() {
   const cheer = cheerText(year, list, today)
   const celebrated = list.find((r) => r.id === celebrating)
   const due = year === today.year ? list.filter((r) => cellState(r, today.month, today) === 'open') : []
-  const voyageMonth = year === today.year ? today.month : year < today.year ? 11 : 0
   const selected = open && 'id' in open ? resolutions.find((r) => r.id === open.id) : undefined
   // Waits for this month's check-ins, so only one prompt shows at a time.
   const suggestNextYear =
@@ -74,12 +73,12 @@ export default function App() {
         </p>
       )}
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-cream to-apricot px-5 pt-6 pb-60 sm:min-h-88 sm:px-10 sm:pt-9 sm:pb-28">
-        <Sunrise score={score} month={voyageMonth} />
+      <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-60 sm:px-10 sm:pb-14 md:aspect-[2.1] lg:py-9">
+        <HeroImage />
         <h1 className="font-display text-3xl font-bold">Set Sail</h1>
-        <p className="mt-1 max-w-xs text-pretty sm:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
+        <p className="mt-1 max-w-xs text-pretty lg:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
         <div className="mt-4 flex items-center gap-4">
-          <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight sm:text-8xl lg:text-9xl">{year}</p>
+          <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight lg:text-9xl">{year}</p>
           <div className="flex flex-col gap-1.5">
             <button type="button" className="icon-btn" aria-label={nextYear ? `Go to ${nextYear}` : 'No later years'} disabled={!nextYear} onClick={() => nextYear && setYear(nextYear)}><Icon name="up" /></button>
             <button type="button" className="icon-btn" aria-label={previousYear ? `Go to ${previousYear}` : 'No earlier years'} disabled={!previousYear} onClick={() => previousYear && setYear(previousYear)}><Icon name="down" /></button>
@@ -89,9 +88,15 @@ export default function App() {
           {list.length === 0
             ? 'One check-in a month keeps your resolutions going past January.'
             : score === null
-              ? 'Your score starts with your first check-in, and the sun rises with it.'
+              ? 'Your score starts with your first check-in.'
               : `${doneCount} of ${list.length} completed. The rest count by their share of On Track check-ins.`}
         </p>
+        {score !== null && (
+          <p className="mt-4 flex w-fit items-baseline gap-1.5 rounded-full bg-white px-5 py-2">
+            <span className="font-display text-3xl leading-none font-extrabold tabular-nums">{score}%</span>
+            <span className="text-sm font-semibold"><span className="sr-only">progress </span>score</span>
+          </p>
+        )}
       </header>
 
       {suggestNextYear && (
