@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useRef } from 'react'
 import { MARK_PATH } from '../lib/marks'
 
-const COLORS = ['text-coral', 'text-teal', 'text-apricot', 'text-cerulean', 'text-primary']
+const COLORS = ['text-pink', 'text-aqua', 'text-sun', 'text-ocean', 'text-primary']
 
 /** Spreads values evenly over 0 to 1 without looking regular, and the same way on every render. */
 const scatter = (i: number, step: number) => (i * step) % 1

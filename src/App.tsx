@@ -4,6 +4,7 @@ import { CheckInDialog } from './components/CheckInDialog'
 import { DeleteDialog } from './components/DeleteDialog'
 import { BottleArt, LighthouseArt } from './components/FooterArt'
 import { HarborArt } from './components/HarborArt'
+import { HeroImage } from './components/HeroImage'
 import { Icon } from './components/Icon'
 import { Mark, MARK_STYLE } from './components/Mark'
 import { MonthChart } from './components/MonthChart'
@@ -11,7 +12,6 @@ import { PaperBoat } from './components/PaperBoat'
 import { ResolutionDialog } from './components/ResolutionDialog'
 import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
-import { Sunrise } from './components/Sunrise'
 import { YourProgress } from './components/YourProgress'
 import { cellState, cheerText, doneMonth, monthName, type Resolution, STATUS_LABEL, yearPages, yearScore } from './lib/model'
 import { useResolutions, useToday } from './lib/useResolutions'
@@ -23,9 +23,9 @@ type Open =
   | { kind: 'share' }
 
 const IDEAS = [
-  { title: 'Run a 10K', style: 'bg-apricot' },
+  { title: 'Run a 10K', style: 'bg-blush' },
   { title: 'Read 12 books', style: 'bg-sky' },
-  { title: 'Build my first app', style: 'bg-mint' },
+  { title: 'Build my first app', style: 'bg-lemon' },
 ]
 
 export default function App() {
@@ -58,7 +58,6 @@ export default function App() {
   const cheer = cheerText(year, list, today)
   const celebrated = list.find((r) => r.id === celebrating)
   const due = year === today.year ? list.filter((r) => cellState(r, today.month, today) === 'open') : []
-  const voyageMonth = year === today.year ? today.month : year < today.year ? 11 : 0
   const selected = open && 'id' in open ? resolutions.find((r) => r.id === open.id) : undefined
   // Waits for this month's check-ins, so only one prompt shows at a time.
   const suggestNextYear =
@@ -74,12 +73,12 @@ export default function App() {
         </p>
       )}
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-cream to-apricot px-5 pt-6 pb-60 sm:min-h-88 sm:px-10 sm:pt-9 sm:pb-28">
-        <Sunrise score={score} month={voyageMonth} />
+      <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-68 sm:min-h-[max(26rem,46vw)] sm:px-10 sm:pb-14 lg:aspect-[2.1] lg:min-h-0 lg:py-9">
+        <HeroImage />
         <h1 className="font-display text-3xl font-bold">Set Sail</h1>
-        <p className="mt-1 max-w-xs text-pretty sm:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
+        <p className="mt-1 max-w-xs text-pretty lg:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
         <div className="mt-4 flex items-center gap-4">
-          <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight sm:text-8xl lg:text-9xl">{year}</p>
+          <p aria-live="polite" className="font-display text-7xl leading-none font-extrabold tracking-tight lg:text-9xl">{year}</p>
           <div className="flex flex-col gap-1.5">
             <button type="button" className="icon-btn" aria-label={nextYear ? `Go to ${nextYear}` : 'No later years'} disabled={!nextYear} onClick={() => nextYear && setYear(nextYear)}><Icon name="up" /></button>
             <button type="button" className="icon-btn" aria-label={previousYear ? `Go to ${previousYear}` : 'No earlier years'} disabled={!previousYear} onClick={() => previousYear && setYear(previousYear)}><Icon name="down" /></button>
@@ -89,13 +88,19 @@ export default function App() {
           {list.length === 0
             ? 'One check-in a month keeps your resolutions going past January.'
             : score === null
-              ? 'Your score starts with your first check-in, and the sun rises with it.'
+              ? 'Your score starts with your first check-in.'
               : `${doneCount} of ${list.length} completed. The rest count by their share of On Track check-ins.`}
         </p>
+        {score !== null && (
+          <p className="mt-4 flex w-fit items-baseline gap-1.5 rounded-full bg-white px-5 py-2">
+            <span className="font-display text-3xl leading-none font-extrabold tabular-nums">{score}%</span>
+            <span className="text-sm font-semibold"><span className="sr-only">progress </span>score</span>
+          </p>
+        )}
       </header>
 
       {suggestNextYear && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-apricot px-5 py-4 sm:px-6">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-lemon px-5 py-4 sm:px-6">
           <p className="font-semibold">{today.year + 1} is almost here. Set your resolutions before it starts.</p>
           <button type="button" className="btn btn-primary" onClick={() => setYear(today.year + 1)}>Plan {today.year + 1}</button>
         </div>
@@ -130,7 +135,7 @@ export default function App() {
                   {due.map((r) => (
                     <li key={r.id} className="max-w-full">
                       <button type="button" onClick={() => openCheckIn(r, today.month)}
-                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-apricot focus-visible:outline-apricot">
+                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-lemon focus-visible:outline-sun">
                         <span className="sr-only">Check in: </span>{r.title}
                       </button>
                     </li>
@@ -158,9 +163,9 @@ export default function App() {
               </div>
 
               {allDone && (
-                <div className="relative mb-4 flex flex-col items-center gap-4 rounded-3xl bg-apricot p-5 text-center sm:flex-row sm:gap-6 sm:px-6 sm:text-left">
+                <div className="relative mb-4 flex flex-col items-center gap-4 rounded-3xl bg-sky p-5 text-center sm:flex-row sm:gap-6 sm:px-6 sm:text-left">
                   {celebrated && <Celebration />}
-                  <HarborArt className={`w-44 shrink-0 ${celebrated ? 'animate-arrive' : ''}`} />
+                  <HarborArt className={`w-52 shrink-0 ${celebrated ? 'animate-arrive' : ''}`} />
                   <div>
                     <h3 className="font-display text-2xl font-bold">All ashore!</h3>
                     <p className="mt-1 max-w-prose text-pretty">{cheer} Take a moment to enjoy how far you’ve come.</p>
@@ -195,12 +200,12 @@ export default function App() {
       </p>
 
       <footer className="mt-16 flex flex-col items-center justify-center gap-4 text-center text-sm text-muted sm:flex-row sm:gap-6">
-        <BottleArt className="size-14 shrink-0" />
+        <BottleArt className="size-20 shrink-0" />
         <p className="max-w-2xl text-balance">
           Your resolutions are saved right here in this browser using localStorage, not in a cloud database. If you open
           this site in a different browser or on another device, you won’t see them there.
         </p>
-        <LighthouseArt className="size-14 shrink-0" />
+        <LighthouseArt className="size-20 shrink-0" />
       </footer>
 
       {open?.kind === 'add' && (

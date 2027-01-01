@@ -89,7 +89,7 @@ function CheckInForm({ question, checkIn, onSave, onBack }: FormProps) {
         <div className="mt-2 grid grid-cols-3 gap-2">
           {OPTIONS.map((option) => (
             <label key={option}
-              className="flex flex-col items-center gap-2 rounded-2xl border-2 border-line px-1 py-3 text-sm font-semibold transition-colors hover:border-muted has-checked:border-primary has-checked:bg-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+              className="flex flex-col items-center gap-2 rounded-2xl border-2 border-line px-1 py-3 text-sm font-semibold transition-colors hover:border-muted has-checked:border-primary has-checked:bg-mist has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
               <input type="radio" name="status" value={option} required className="sr-only"
                 autoFocus={option === (checkIn?.status ?? 'on')}
                 checked={status === option} onChange={() => setStatus(option)} />

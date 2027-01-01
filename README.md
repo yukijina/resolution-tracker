@@ -10,6 +10,8 @@ npm install
 npm run dev
 ```
 
+`npm run art` redraws the low-poly illustrations in `src/assets` from `scripts/low-poly.mjs`.
+
 `npm test` runs the unit tests. `npm run build` type-checks and writes a static site to `dist/`.
 
 ## Stack
@@ -36,4 +38,4 @@ npm run dev
 | `src/lib/storage.ts` | Load, validate, save |
 | `src/lib/useResolutions.ts` | State, saving, syncing between tabs |
 | `src/lib/shareCard.ts` | Draws the PNG |
-| `src/components/` | Sunrise header, Your Progress, month chart, 12-month cards, dialogs |
+| `src/components/` | Picture header, Your Progress, month chart, 12-month cards, dialogs |

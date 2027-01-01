@@ -26,9 +26,9 @@ function Bar({ list, month, today }: { list: Resolution[]; month: number; today:
   const tip = month < 3 ? 'left-0' : month > 8 ? 'right-0' : 'left-1/2 -translate-x-1/2'
   return (
     <li tabIndex={0} aria-label={`${monthName(month)}: ${label}`} className="group relative rounded-lg text-center">
-      <div className="mx-auto flex h-32 w-full max-w-6 items-end rounded-lg bg-cream">
+      <div className="mx-auto flex h-32 w-full max-w-6 items-end rounded-lg bg-mist">
         {total > 0 && (
-          <div className="w-full rounded-t-[4px] rounded-b-lg bg-teal transition-[height] duration-500 group-hover:bg-cerulean"
+          <div className="w-full rounded-t-[4px] rounded-b-lg bg-ocean transition-[height] duration-500 group-hover:bg-primary"
             style={{ height: `max(4px, ${percent}%)` }} />
         )}
       </div>
