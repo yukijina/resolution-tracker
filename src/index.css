@@ -41,6 +41,24 @@
   }
 }
 
+/*
+ * The hero's layers. They only move, turn or fade, which the browser can do without redrawing them.
+ * The uneven durations keep the layers from falling into step.
+ */
+@keyframes drift { from { transform: translateX(-1.1%); } to { transform: translateX(1.1%); } }
+@keyframes glide {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  30% { transform: translate(-0.7%, -1.2%) rotate(-0.3deg); }
+  65% { transform: translate(0.6%, 0.8%) rotate(0.3deg); }
+}
+@keyframes swell { from { transform: translateX(-0.5%); } to { transform: translateX(0.5%); } }
+@keyframes glint { 0%, 100% { opacity: 0; } 50% { opacity: 0.4; } }
+@keyframes sail {
+  0%, 100% { transform: translateY(0.25%) rotate(-1deg); }
+  50% { transform: translateY(-0.35%) rotate(1deg); }
+}
+@keyframes flutter { from { transform: skewY(-3deg) scaleX(1); } to { transform: skewY(4deg) scaleX(0.93); } }
+
 @layer base {
   html { color-scheme: light; }
   body { @apply bg-page text-ink font-sans antialiased; }

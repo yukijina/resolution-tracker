@@ -141,15 +141,16 @@ function cloud(where) {
   }).join('')
 }
 
-function sun(where) {
+function sunParts(where) {
   const spikes = Array.from({ length: 10 }, (_, i) => {
     const a = (i * Math.PI) / 5
     const at = (r, t, z = 0) => [r * Math.cos(a + t), r * Math.sin(a + t), z]
     const [tip, l, r, top] = [at(33, 0), at(23.5, 0.2), at(23.5, -0.2), at(24, 0, 5)]
     return [{ p: [tip, top, r], c: C.gold }, { p: [tip, l, top], c: C.yellow }, { p: [l, r, top], c: C.yellow }]
   }).flat()
-  return draw(moved(spikes, where), { thin: true }) + draw(moved(ball(18, C.yellow, 0.02), where))
+  return { rays: draw(moved(spikes, where), { thin: true }), ball: draw(moved(ball(18, C.yellow, 0.02), where)) }
 }
+const sun = (where) => Object.values(sunParts(where)).join('')
 
 /** Water is darker in its troughs. */
 const waterTone = (p, range) => {
@@ -184,13 +185,19 @@ function sea(radius, { rings = 6, around = 24, k: size = 1 } = {}) {
   return draw(outward(sides, [0, -15 * size, 0])) + draw(top)
 }
 
+/** The sailboat's pennant, apart so that the hero can flutter it. */
+const PENNANT = [
+  { p: [[2, 150, 0], [2, 138, 0], [-10, 141, 4]], c: C.pink }, { p: [[2, 150, 0], [-10, 141, 4], [-9, 147, 3]], c: C.pink },
+  { p: [[-9, 147, 3], [-10, 141, 4], [-25, 143, -1]], c: C.pink },
+]
+
 /** Splits a four-sided panel into four facets around a slightly raised centre. */
 const faceted = (a, b, c, d, color) => {
   const mid = a.map((n, i) => (n + b[i] + c[i] + d[i]) / 4 + jitter(i === 2 ? 0.9 : 2))
   return [[a, b], [b, c], [c, d], [d, a]].map(([p, q]) => ({ p: [p, q, mid], c: color }))
 }
 
-/** The sailboat: bow towards +x, waterline at y = 0. `fine` adds facets and fittings for showing it large. */
+/** The sailboat: bow towards +x, waterline at y = 0. `fine` adds facets and fittings for the hero, and leaves out the pennant. */
 function sailboat(where, fine = false) {
   // Along the hull: position, half width, height of the rail.
   const ribs = [[-50, 13, 19], [-30, 19, 17.5], [-6, 21, 17.5], [18, 18, 20], [38, 10, 24], [56, 0.5, 29]]
@@ -240,10 +247,6 @@ function sailboat(where, fine = false) {
 
   const main = sail([1, 134, 0], [1, 46, 0], [-50, 45, 9], 12, C.pink, fine ? 5 : 4)
   const jib = sail([6, 122, 0], [9, 50, 3], [52, 36, 0], 11, C.yellow, fine ? 5 : 4)
-  const flag = [
-    { p: [[2, 150, 0], [2, 138, 0], [-10, 141, 4]], c: C.pink }, { p: [[2, 150, 0], [-10, 141, 4], [-9, 147, 3]], c: C.pink },
-    { p: [[-9, 147, 3], [-10, 141, 4], [-25, 143, -1]], c: C.pink },
-  ]
   // Spray along the waterline, heaviest at the bow, with a little wake behind.
   const clump = (x, y, z, size) => ball(size, C.foam, 0.2, true).map((f) => ({
     ...f, p: f.p.map((q) => [q[0] * 1.5 + x, Math.max(-1, q[1] * 0.75 + y), q[2] + z]),
@@ -298,7 +301,7 @@ function sailboat(where, fine = false) {
     + (fine ? rail(-1, bow, 6) + rail(-1, stern, 7) : '')
     + draw(put(cabin)) + draw(put([...pane(-19, -9), ...pane(-6, 4), ...pane(7, 15)]), { thin: true }) + draw(put(roof))
     + draw(put(bar([2, 33, 0], [2, 154, 0], 1.7, C.yellow)))
-    + draw(put(flag), { thin: true })
+    + (fine ? '' : draw(put(PENNANT), { thin: true }))
     + draw(put(jib), { thin: true }) + draw(put(main), { thin: true })
     + draw(put(bar([2, 43.5, 0], [-54, 42.5, 9], 1.7, C.yellow)))
     + (fine ? rail(1, bow, 6) + rail(1, stern, 7) + draw(put(ring), { thin: true }) + anchor() : '')
@@ -422,8 +425,11 @@ function lighthouse(where) {
     + put(lathe([[0, 81, C.hull], [10, 81, C.hull], [0, 94, C.hull]]))
 }
 
-/** The hero's sea. Waves grow towards the viewer, and the boat at the origin colours the water in front of it. */
-function openSea({ left, right, horizon, bottom }) {
+/**
+ * The hero's sea. Waves grow towards the viewer, and the boat at the origin colours the water in front of it.
+ * With `glint`, draws only a scattering of the same facets, as light catching them.
+ */
+function openSea({ left, right, horizon, bottom, glint }) {
   const rows = []
   for (let y = horizon, step = 2.6; y < bottom + 30; y += step, step *= 1.15) rows.push({ y, step })
   const cols = 110
@@ -451,7 +457,9 @@ function openSea({ left, right, horizon, bottom }) {
       }
     }
   }
-  return draw(faces, { thin: true })
+  if (glint === undefined) return draw(faces, { thin: true })
+  const lit = faces.filter((f, i) => i % 23 === glint && f.p[0][2] * Math.sin(PITCH) > horizon + 4)
+  return draw(lit.map((f) => ({ ...f, c: C.foam })), { thin: true })
 }
 
 function gull(where) {
@@ -514,17 +522,26 @@ save('lighthouse', '-50 -72 100 106', () => [
   sea(46, { rings: 3, around: 11, k: 0.5 }), lighthouse({ at: [0, 0, 2], scale: 0.74 }),
 ])
 
-// The page header. Same framing as a 16:9 picture, with the boat's waterline at 0,0 and clear sky on the left for text.
-save('hero', '-345 -207 448 252', () => [
+// The page header, in layers that HeroImage.tsx stacks and moves. The boat's waterline is at 0,0, and the sky on the
+// left is clear for text. The visible frame is x -345 to 103. The rest is spare, so no edge shows as layers move.
+const heroLayer = (name, parts) => save(`hero/${name}`, '-385 -207 528 252', parts)
+const SUN = { at: [62, 173.8, 0], scale: 0.84 }
+const BOAT = { yaw: -0.45, at: [0, 1, 0], scale: 1.28 }
+const SEA = { left: -390, right: 148, horizon: -28, bottom: 45 }
+
+heroLayer('sky', () => [
   '<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#4497e8"/><stop offset="1" stop-color="#9fcffb"/></linearGradient>'
     + '<radialGradient id="g"><stop offset=".3" stop-color="#fff7c4" stop-opacity=".5"/><stop offset=".6" stop-color="#fff7c4" stop-opacity=".16"/><stop offset="1" stop-color="#fff7c4" stop-opacity="0"/></radialGradient></defs>'
-    + '<path fill="url(#s)" d="M-345-207h448V-20h-448z"/><path fill="#5aa9ea" d="M-345-29h448V45h-448z"/><circle cx="62" cy="-166" r="46" fill="url(#g)"/>',
-  sun({ at: [62, 173.8, 0], scale: 0.84 }),
-  cloud({ at: [88, 100, 0], scale: 0.72 }),
-  cloud({ at: [-64, 122, 0], scale: 0.5 }),
-  cloud({ at: [70, 58, 0], scale: 0.3 }),
-  gull({ yaw: 0.5, at: [66, 130, 0], scale: 0.9 }),
-  gull({ yaw: -0.6, at: [-98, 92, 0], scale: 0.75 }),
-  openSea({ left: -350, right: 108, horizon: -28, bottom: 45 }),
-  sailboat({ yaw: -0.45, at: [0, 1, 0], scale: 1.28 }, true),
+    + '<path fill="url(#s)" d="M-385-207h528V-20h-528z"/><path fill="#5aa9ea" d="M-385-29h528V45h-528z"/><circle cx="62" cy="-166" r="46" fill="url(#g)"/>',
+  sunParts(SUN).ball,
 ])
+heroLayer('rays', () => [sunParts(SUN).rays])
+heroLayer('clouds-far', () => [cloud({ at: [70, 58, 0], scale: 0.3 }), cloud({ at: [-64, 122, 0], scale: 0.5 })])
+heroLayer('clouds-near', () => [cloud({ at: [88, 100, 0], scale: 0.72 })])
+heroLayer('gull-near', () => [gull({ yaw: 0.5, at: [66, 130, 0], scale: 0.9 })])
+heroLayer('gull-far', () => [gull({ yaw: -0.6, at: [-98, 92, 0], scale: 0.75 })])
+heroLayer('sea', () => [openSea(SEA)])
+heroLayer('glint-a', () => [openSea({ ...SEA, glint: 3 })])
+heroLayer('glint-b', () => [openSea({ ...SEA, glint: 14 })])
+heroLayer('boat', () => [sailboat(BOAT, true)])
+heroLayer('pennant', () => [draw(moved(PENNANT, BOAT), { thin: true })])
