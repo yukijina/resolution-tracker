@@ -184,8 +184,14 @@ function sea(radius, { rings = 6, around = 24, k: size = 1 } = {}) {
   return draw(outward(sides, [0, -15 * size, 0])) + draw(top)
 }
 
-/** The hero's boat: bow towards +x, waterline at y = 0. */
-function sailboat(where) {
+/** Splits a four-sided panel into four facets around a slightly raised centre. */
+const faceted = (a, b, c, d, color) => {
+  const mid = a.map((n, i) => (n + b[i] + c[i] + d[i]) / 4 + jitter(i === 2 ? 0.9 : 2))
+  return [[a, b], [b, c], [c, d], [d, a]].map(([p, q]) => ({ p: [p, q, mid], c: color }))
+}
+
+/** The sailboat: bow towards +x, waterline at y = 0. `fine` adds facets and fittings for showing it large. */
+function sailboat(where, fine = false) {
   // Along the hull: position, half width, height of the rail.
   const ribs = [[-50, 13, 19], [-30, 19, 17.5], [-6, 21, 17.5], [18, 18, 20], [38, 10, 24], [56, 0.5, 29]]
   const levels = [[0, 0.72, C.pink], [6, 0.84, C.yellow], [9.5, 0.9, C.hull], [null, 1, null]]
@@ -199,7 +205,7 @@ function sailboat(where) {
   for (const side of [1, -1]) {
     for (let i = 0; i < ribs.length - 1; i++) {
       const [a, b] = [rib(i, side), rib(i + 1, side)]
-      for (let n = 0; n < 3; n++) hull.push(...quad(a[n], b[n], b[n + 1], a[n + 1], levels[n][2]))
+      for (let n = 0; n < 3; n++) hull.push(...(fine && n !== 1 ? faceted : quad)(a[n], b[n], b[n + 1], a[n + 1], levels[n][2]))
     }
   }
   const [l, r] = [rib(0, 1), rib(0, -1)]
@@ -232,8 +238,8 @@ function sailboat(where) {
   }
   const hash = (a, b) => ((Math.sin(a * 12.9 + b * 78.2) * 43758.5) % 1)
 
-  const main = sail([1, 134, 0], [1, 46, 0], [-50, 45, 9], 12, C.pink)
-  const jib = sail([6, 122, 0], [9, 50, 3], [52, 36, 0], 11, C.yellow)
+  const main = sail([1, 134, 0], [1, 46, 0], [-50, 45, 9], 12, C.pink, fine ? 5 : 4)
+  const jib = sail([6, 122, 0], [9, 50, 3], [52, 36, 0], 11, C.yellow, fine ? 5 : 4)
   const flag = [
     { p: [[2, 150, 0], [2, 138, 0], [-10, 141, 4]], c: C.pink }, { p: [[2, 150, 0], [-10, 141, 4], [-9, 147, 3]], c: C.pink },
     { p: [[-9, 147, 3], [-10, 141, 4], [-25, 143, -1]], c: C.pink },
@@ -251,13 +257,51 @@ function sailboat(where) {
   }).flat()
   const wake = [[-56, 6, 3], [-63, 2, 2.4], [-60, 11, 2], [-71, 7, 1.6]].flatMap(([x, z, size]) => clump(x, 0, z, size))
   const put = (f) => moved(f, where)
+
+  // Rails, a life ring and an anchor, only worth drawing at hero size.
+  const rail = (side, at, height) => {
+    const top = at.map(([i, t]) => {
+      const [a, b] = [rib(i, side)[3], rib(i + 1, side)[3]]
+      return a.map((v, k) => v + (b[k] - v) * t)
+    })
+    const up = ([x, y, z]) => [x, y + height, z]
+    return [
+      ...top.map((q) => bar(q, up(q), 0.6, C.yellow)),
+      ...top.slice(1).map((q, i) => bar(up(top[i]), up(q), 0.8, C.yellow)),
+    ].map((f) => draw(put(f))).join('')
+  }
+  const bow = [[3, 0.3], [3, 0.9], [4, 0.45], [4, 0.95]]
+  const stern = [[0, 0.02], [0, 0.45], [0, 0.95]]
+  const ring = Array.from({ length: 12 }, (_, i) => {
+    const on = (j, radius, z) => [-33 + radius * Math.cos((j * Math.PI) / 6), 24 + radius * Math.sin((j * Math.PI) / 6), z]
+    const c = Math.floor(i / 1.5) % 2 ? C.white : C.pink
+    return [...quad(on(i, 7.5, 19), on(i + 1, 7.5, 19), on(i + 1, 5.3, 21), on(i, 5.3, 21), c),
+      ...quad(on(i, 5.3, 21), on(i + 1, 5.3, 21), on(i + 1, 3.2, 19), on(i, 3.2, 19), c)]
+  }).flat()
+  // Laid on the bow: `along` runs forward, `high` runs up the side.
+  const [aft, fore] = [rib(3, 1), rib(4, 1)]
+  const onBow = (along, high) => {
+    const [t, v] = [0.62 + along / 21, 0.5 + high / 13]
+    const p = [0, 1, 2].map((k) => {
+      const low = aft[2][k] + (fore[2][k] - aft[2][k]) * t
+      const top = aft[3][k] + (fore[3][k] - aft[3][k]) * t
+      return low + (top - low) * v
+    })
+    return [p[0] + 0.5, p[1], p[2] + 1.6]
+  }
+  const anchor = () => [
+    [[0, 3.6], [0, -4]], [[-2, 2], [2, 2]], [[-3.6, -1.2], [-2.2, -3.4]], [[-2.2, -3.4], [0, -4.2]], [[0, -4.2], [2.2, -3.4]], [[2.2, -3.4], [3.6, -1.2]],
+  ].map(([a, b]) => draw(put(bar(onBow(...a), onBow(...b), 0.6, C.yellow)))).join('')
+
   return draw(put(wake)) + draw(put(outward(hull, [0, 10, 0])))
     + draw(put(deck), { thin: true })
+    + (fine ? rail(-1, bow, 6) + rail(-1, stern, 7) : '')
     + draw(put(cabin)) + draw(put([...pane(-19, -9), ...pane(-6, 4), ...pane(7, 15)]), { thin: true }) + draw(put(roof))
     + draw(put(bar([2, 33, 0], [2, 154, 0], 1.7, C.yellow)))
     + draw(put(flag), { thin: true })
     + draw(put(jib), { thin: true }) + draw(put(main), { thin: true })
     + draw(put(bar([2, 43.5, 0], [-54, 42.5, 9], 1.7, C.yellow)))
+    + (fine ? rail(1, bow, 6) + rail(1, stern, 7) + draw(put(ring), { thin: true }) + anchor() : '')
     + draw(put(foam))
 }
 
@@ -378,6 +422,49 @@ function lighthouse(where) {
     + put(lathe([[0, 81, C.hull], [10, 81, C.hull], [0, 94, C.hull]]))
 }
 
+/** The hero's sea. Waves grow towards the viewer, and the boat at the origin colours the water in front of it. */
+function openSea({ left, right, horizon, bottom }) {
+  const rows = []
+  for (let y = horizon, step = 2.6; y < bottom + 30; y += step, step *= 1.15) rows.push({ y, step })
+  const cols = 110
+  const grid = rows.map(({ y, step }, i) => Array.from({ length: cols + 1 }, (_, j) => {
+    const x = (j - cols * 0.7 + (i % 2) / 2) * step * 1.9
+    const nearBoat = Math.abs(x) < 75 && y > -16 && y < 14
+    const wave = step * (nearBoat ? 0.25 : 0.85)
+    return [x + jitter(step * 0.6), i ? ((i + j) % 3 ? jitter(wave) : wave * (0.6 + random() * 0.6)) : jitter(0.4), (y + (i ? jitter(step * 0.3) : 0)) / Math.sin(PITCH)]
+  }))
+  const faces = []
+  for (let i = 0; i < rows.length - 1; i++) {
+    const { y, step } = rows[i]
+    for (let j = 0; j < cols; j++) {
+      const [a, b, c, d] = [grid[i][j], grid[i][j + 1], grid[i + 1][j], grid[i + 1][j + 1]]
+      for (const p of i % 2 ? [[a, d, b], [a, c, d]] : [[a, c, b], [b, c, d]]) {
+        const xs = p.map((q) => q[0])
+        if (Math.max(...xs) < left || Math.min(...xs) > right) continue
+        const hex = (v) => '#' + v.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')
+        let c = rgb(waterTone(p, step * 1.7))
+        // Paler with distance.
+        c = mix(c, rgb('#6db4ee'), 0.5 * Math.max(0, 1 - (y - horizon) / 40))
+        const x = (xs[0] + xs[1] + xs[2]) / 3
+        if (y > 4 && Math.abs(x) < 52 - y * 0.4 && random() < 0.55) c = mix(c, rgb(x < 4 ? C.pink : '#ffd94a'), 0.75)
+        faces.push({ p, c: hex(c) })
+      }
+    }
+  }
+  return draw(faces, { thin: true })
+}
+
+function gull(where) {
+  const put = (f) => moved(f, where)
+  const body = ball(3, C.white, 0, true).map((f) => ({ ...f, p: f.p.map(([x, y, z]) => [x * 2.1, y * 0.8, z * 0.8]) }))
+  const wing = (side) => {
+    const [root, back, bend, trail, tip] = [[2, 1, side], [-2.5, 1, side], [3 + side * 2, 7, side * 11], [-1.5 + side * 2, 6, side * 11], [-3 + side * 4, 4, side * 21]]
+    return [...quad(root, bend, trail, back, C.cloud), { p: [bend, tip, trail], c: C.rock }]
+  }
+  return draw(put(wing(-1)), { thin: true }) + draw(put(body))
+    + draw(put([{ p: [[6, 0.8, 0], [9, -0.3, 0], [6, -1, 0.8]], c: C.gold }]), { thin: true }) + draw(put(wing(1)), { thin: true })
+}
+
 /** Rocks gently at the waterline, unless the device asks for less motion. */
 const rocking = (body) => `<style>@media (prefers-reduced-motion:no-preference){.b{transform-origin:0 0;animation:b 5s ease-in-out infinite}@keyframes b{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}}</style><g class="b">${body}</g>`
 
@@ -425,4 +512,19 @@ save('bottle', '-50 -66 100 100', () => [
 ])
 save('lighthouse', '-50 -72 100 106', () => [
   sea(46, { rings: 3, around: 11, k: 0.5 }), lighthouse({ at: [0, 0, 2], scale: 0.74 }),
+])
+
+// The page header. Same framing as a 16:9 picture, with the boat's waterline at 0,0 and clear sky on the left for text.
+save('hero', '-345 -207 448 252', () => [
+  '<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#4497e8"/><stop offset="1" stop-color="#9fcffb"/></linearGradient>'
+    + '<radialGradient id="g"><stop offset=".3" stop-color="#fff7c4" stop-opacity=".5"/><stop offset=".6" stop-color="#fff7c4" stop-opacity=".16"/><stop offset="1" stop-color="#fff7c4" stop-opacity="0"/></radialGradient></defs>'
+    + '<path fill="url(#s)" d="M-345-207h448V-20h-448z"/><path fill="#5aa9ea" d="M-345-29h448V45h-448z"/><circle cx="62" cy="-166" r="46" fill="url(#g)"/>',
+  sun({ at: [62, 173.8, 0], scale: 0.84 }),
+  cloud({ at: [88, 100, 0], scale: 0.72 }),
+  cloud({ at: [-64, 122, 0], scale: 0.5 }),
+  cloud({ at: [70, 58, 0], scale: 0.3 }),
+  gull({ yaw: 0.5, at: [66, 130, 0], scale: 0.9 }),
+  gull({ yaw: -0.6, at: [-98, 92, 0], scale: 0.75 }),
+  openSea({ left: -350, right: 108, horizon: -28, bottom: 45 }),
+  sailboat({ yaw: -0.45, at: [0, 1, 0], scale: 1.28 }, true),
 ])

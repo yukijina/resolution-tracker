@@ -73,7 +73,7 @@ export default function App() {
         </p>
       )}
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-68 sm:px-10 sm:pb-14 md:aspect-[2.1] lg:py-9">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-68 sm:min-h-[max(26rem,46vw)] sm:px-10 sm:pb-14 lg:aspect-[2.1] lg:min-h-0 lg:py-9">
         <HeroImage />
         <h1 className="font-display text-3xl font-bold">Set Sail</h1>
         <p className="mt-1 max-w-xs text-pretty lg:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
