@@ -123,6 +123,16 @@ export function progressText(r: Resolution): string {
   return `${onTrack} of ${total} check-ins on track`
 }
 
+/** A line of encouragement once something is completed, or null before that. */
+export function cheerText(year: number, list: Resolution[], today: Today): string | null {
+  const done = list.filter((r) => doneMonth(r) !== null).length
+  const left = list.length - done
+  if (done === 0) return null
+  if (left === 0) return `Every ${year} resolution is complete.`
+  if (year < today.year) return `You completed ${done} of ${list.length} in ${year}. Well sailed!`
+  return left === 1 ? `${done} down, just 1 to go. Land ahoy!` : `${done} down, ${left} to go. Keep sailing!`
+}
+
 export function summaryText(year: number, list: Resolution[]): string {
   const score = yearScore(list)
   const lines = list.map((r) => `${doneMonth(r) !== null ? '★' : '•'} ${r.title}: ${progressText(r)}`)

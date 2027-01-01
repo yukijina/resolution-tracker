@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Celebration } from './components/Celebration'
 import { CheckInDialog } from './components/CheckInDialog'
 import { DeleteDialog } from './components/DeleteDialog'
 import { BottleArt, LighthouseArt } from './components/FooterArt'
+import { HarborArt } from './components/HarborArt'
 import { Icon } from './components/Icon'
 import { Mark, MARK_STYLE } from './components/Mark'
 import { MonthChart } from './components/MonthChart'
@@ -11,13 +13,13 @@ import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
 import { Sunrise } from './components/Sunrise'
 import { YourProgress } from './components/YourProgress'
-import { cellState, doneMonth, monthName, STATUS_LABEL, yearPages, yearScore } from './lib/model'
+import { cellState, cheerText, doneMonth, monthName, type Resolution, STATUS_LABEL, yearPages, yearScore } from './lib/model'
 import { useResolutions, useToday } from './lib/useResolutions'
 
 type Open =
   | { kind: 'add'; title?: string }
   | { kind: 'edit' | 'delete'; id: string }
-  | { kind: 'checkin'; id: string; month: number }
+  | { kind: 'checkin'; id: string; month: number; wasDone: boolean }
   | { kind: 'share' }
 
 const IDEAS = [
@@ -32,6 +34,16 @@ export default function App() {
   const [chosenYear, setYear] = useState(today.year)
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
+  const openCheckIn = (r: Resolution, month: number) =>
+    setOpen({ kind: 'checkin', id: r.id, month, wasDone: doneMonth(r) !== null })
+
+  // The resolution that was just completed. Cleared once the confetti has landed.
+  const [celebrating, setCelebrating] = useState<string | null>(null)
+  useEffect(() => {
+    if (celebrating === null) return
+    const timer = setTimeout(() => setCelebrating(null), 4000)
+    return () => clearTimeout(timer)
+  }, [celebrating])
 
   const pages = yearPages(resolutions, today)
   // A past year loses its page when its last resolution is deleted.
@@ -42,6 +54,9 @@ export default function App() {
   const years = resolutions.map((r) => r.year)
   const score = yearScore(list)
   const doneCount = list.filter((r) => doneMonth(r) !== null).length
+  const allDone = list.length > 0 && doneCount === list.length
+  const cheer = cheerText(year, list, today)
+  const celebrated = list.find((r) => r.id === celebrating)
   const due = year === today.year ? list.filter((r) => cellState(r, today.month, today) === 'open') : []
   const voyageMonth = year === today.year ? today.month : year < today.year ? 11 : 0
   const selected = open && 'id' in open ? resolutions.find((r) => r.id === open.id) : undefined
@@ -114,7 +129,7 @@ export default function App() {
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {due.map((r) => (
                     <li key={r.id} className="max-w-full">
-                      <button type="button" onClick={() => setOpen({ kind: 'checkin', id: r.id, month: today.month })}
+                      <button type="button" onClick={() => openCheckIn(r, today.month)}
                         className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-apricot focus-visible:outline-apricot">
                         <span className="sr-only">Check in: </span>{r.title}
                       </button>
@@ -133,6 +148,7 @@ export default function App() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-3xl font-bold">Your year</h2>
+                  {cheer && !allDone && <p className="font-semibold text-primary">{cheer}</p>}
                   <p className="text-muted">{year > today.year ? `Check-ins open in January ${year}.` : 'Select a month to add or change check-ins.'}</p>
                 </div>
                 <div className="flex gap-2">
@@ -140,6 +156,17 @@ export default function App() {
                   <button type="button" className="btn btn-primary" onClick={() => setOpen({ kind: 'add' })}><Icon name="plus" />Add resolution</button>
                 </div>
               </div>
+
+              {allDone && (
+                <div className="relative mb-4 flex flex-col items-center gap-4 rounded-3xl bg-apricot p-5 text-center sm:flex-row sm:gap-6 sm:px-6 sm:text-left">
+                  {celebrated && <Celebration />}
+                  <HarborArt className={`w-44 shrink-0 ${celebrated ? 'animate-arrive' : ''}`} />
+                  <div>
+                    <h3 className="font-display text-2xl font-bold">All ashore!</h3>
+                    <p className="mt-1 max-w-prose text-pretty">{cheer} Take a moment to enjoy how far you’ve come.</p>
+                  </div>
+                </div>
+              )}
 
               <ul aria-label="Status key" className="mb-4 flex flex-wrap gap-2 text-sm font-semibold">
                 {(['done', 'on', 'off'] as const).map((s) => (
@@ -152,7 +179,8 @@ export default function App() {
               <section aria-label={`${year} overview`} className="space-y-4">
                 {list.map((r) => (
                   <ResolutionRow key={r.id} resolution={r} today={today}
-                    onCheckIn={(month) => setOpen({ kind: 'checkin', id: r.id, month })}
+                    celebrating={r.id === celebrating && !allDone}
+                    onCheckIn={(month) => openCheckIn(r, month)}
                     onEdit={() => setOpen({ kind: 'edit', id: r.id })}
                     onDelete={() => setOpen({ kind: 'delete', id: r.id })} />
                 ))}
@@ -161,6 +189,10 @@ export default function App() {
           </>
         )}
       </main>
+
+      <p role="status" className="sr-only">
+        {celebrated && `You made it! ${celebrated.title} is completed.${allDone ? ` ${cheer}` : ''}`}
+      </p>
 
       <footer className="mt-16 flex flex-col items-center justify-center gap-4 text-center text-sm text-muted sm:flex-row sm:gap-6">
         <BottleArt className="size-14 shrink-0" />
@@ -181,7 +213,11 @@ export default function App() {
         <DeleteDialog resolution={selected} onClose={close} onDelete={() => remove(selected.id)} />
       )}
       {open?.kind === 'checkin' && selected && (
-        <CheckInDialog resolution={selected} month={open.month} onClose={close}
+        <CheckInDialog resolution={selected} month={open.month}
+          onClose={() => {
+            close()
+            if (!open.wasDone && doneMonth(selected) !== null) setCelebrating(selected.id)
+          }}
           onAdd={(status, note) => addCheckIn(selected.id, open.month, status, note)}
           onEdit={(checkIn) => editCheckIn(selected.id, open.month, checkIn)}
           onDelete={(checkInId) => removeCheckIn(selected.id, open.month, checkInId)} />

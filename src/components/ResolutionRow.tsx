@@ -1,19 +1,23 @@
 import {
-  cellState, isFuture, monthCheckIns, monthName, monthShort, progressText,
+  cellState, doneMonth, isFuture, monthCheckIns, monthName, monthShort, progressText,
   type Resolution, STATUS_LABEL, type Today, visibleMonths,
 } from '../lib/model'
+import { Celebration } from './Celebration'
 import { Icon } from './Icon'
 import { Mark, MARK_STYLE } from './Mark'
+import { WeatherScene } from './WeatherScene'
 
 interface Props {
   resolution: Resolution
   today: Today
+  /** True for a moment after it is marked Completed. */
+  celebrating: boolean
   onCheckIn: (month: number) => void
   onEdit: () => void
   onDelete: () => void
 }
 
-function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEdit' | 'onDelete'> & { month: number }) {
+function MonthCell({ resolution: r, month, today, onCheckIn }: Pick<Props, 'resolution' | 'today' | 'onCheckIn'> & { month: number }) {
   const state = cellState(r, month, today)
   if (state === 'carried') return null
   const entries = monthCheckIns(r, month)
@@ -52,23 +56,34 @@ function MonthCell({ resolution: r, month, today, onCheckIn }: Omit<Props, 'onEd
 }
 
 export function ResolutionRow(props: Props) {
-  const { resolution: r, today, onCheckIn, onEdit, onDelete } = props
+  const { resolution: r, today, celebrating, onCheckIn, onEdit, onDelete } = props
+  const done = doneMonth(r) !== null
   const months = visibleMonths(r)
   const notes = months.flatMap((month) =>
     monthCheckIns(r, month).filter((c) => c.note).map((c) => ({ id: c.id, month, note: c.note })))
   return (
-    <article className="rounded-3xl border border-line bg-cream p-4 sm:p-6">
+    <article className={`relative rounded-3xl border bg-cream p-4 sm:p-6 ${done ? 'border-teal' : 'border-line'}`}>
+      {celebrating && <Celebration />}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="font-display text-2xl leading-tight font-bold break-words">{r.title}</h3>
           {r.why && <p className="mt-1 max-w-prose break-words text-muted">{r.why}</p>}
-          <p className="mt-2 text-sm font-semibold">{progressText(r)}</p>
+          {!done && <p className="mt-2 text-sm font-semibold">{progressText(r)}</p>}
         </div>
         <div className="flex shrink-0 gap-2">
           <button type="button" onClick={onEdit} aria-label={`Edit ${r.title}`} title="Edit" className="icon-btn"><Icon name="edit" /></button>
           <button type="button" onClick={onDelete} aria-label={`Delete ${r.title}`} title="Delete" className="icon-btn"><Icon name="trash" /></button>
         </div>
       </div>
+      {done && (
+        <div className="mt-4 flex items-center gap-4 rounded-2xl bg-mint p-3 sm:px-4">
+          <div className={`shrink-0 ${celebrating ? 'animate-arrive' : ''}`}><WeatherScene status="done" /></div>
+          <div className="min-w-0">
+            <p className="font-display text-xl font-bold">You made it!</p>
+            <p className="text-sm font-semibold">{progressText(r)}</p>
+          </div>
+        </div>
+      )}
       <ol className="mt-4 grid grid-cols-6 gap-2 lg:grid-cols-12">
         {months.map((m) => <MonthCell key={m} resolution={r} today={today} onCheckIn={onCheckIn} month={m} />)}
       </ol>

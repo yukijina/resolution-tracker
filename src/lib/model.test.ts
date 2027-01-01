@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capitalizeFirst, cellState, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearPages, yearScore } from './model'
+import { capitalizeFirst, cellState, cheerText, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearPages, yearScore } from './model'
 
 const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
@@ -23,6 +23,17 @@ it.each([
 it('gives past years a page only if they have a resolution', () => {
   expect(yearPages([], june)).toEqual([2026, 2027])
   expect(yearPages([make({}, 2026), make({}, 2023), make({}, 2023)], june)).toEqual([2023, 2026, 2027])
+})
+
+it('cheers once something is completed', () => {
+  const done = make({ 2: 'done' })
+  const going = make({ 2: 'on' })
+  expect(cheerText(2026, [], june)).toBeNull()
+  expect(cheerText(2026, [going], june)).toBeNull()
+  expect(cheerText(2026, [done, going, going], june)).toBe('1 down, 2 to go. Keep sailing!')
+  expect(cheerText(2026, [done, going], june)).toBe('1 down, just 1 to go. Land ahoy!')
+  expect(cheerText(2026, [done, done], june)).toBe('Every 2026 resolution is complete.')
+  expect(cheerText(2025, [done, going], june)).toBe('You completed 1 of 2 in 2025. Well sailed!')
 })
 
 describe('scores', () => {

@@ -28,6 +28,21 @@
     0%, 100% { transform: rotate(-3deg); }
     50% { transform: translateY(-2px) rotate(3deg); }
   }
+
+  /* Each piece sets its own --drift, --lift, --fall and --spin. */
+  --animate-confetti: confetti 2.4s both;
+  @keyframes confetti {
+    0% { transform: translateY(20px) scale(0); opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+    8% { opacity: 1; }
+    35% { transform: translate(calc(var(--drift) * 0.6), var(--lift)) rotate(calc(var(--spin) * 0.4)); animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6); }
+    75% { opacity: 1; }
+    100% { transform: translate(var(--drift), var(--fall)) rotate(var(--spin)); opacity: 0; }
+  }
+
+  --animate-arrive: arrive 0.7s 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  @keyframes arrive {
+    from { transform: scale(0.5) rotate(-12deg); }
+  }
 }
 
 /* Each wave sets its own --sway distance. */
