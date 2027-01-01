@@ -25,12 +25,6 @@
   --color-danger: #ba1a1a;
   --color-danger-tint: #ffdad6;
 
-  --animate-bob: bob 5s ease-in-out infinite;
-  @keyframes bob {
-    0%, 100% { transform: rotate(-3deg); }
-    50% { transform: translateY(-2px) rotate(3deg); }
-  }
-
   /* Each piece sets its own --drift, --lift, --fall and --spin. */
   --animate-confetti: confetti 2.4s both;
   @keyframes confetti {

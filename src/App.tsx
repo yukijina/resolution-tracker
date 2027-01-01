@@ -73,7 +73,7 @@ export default function App() {
         </p>
       )}
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-60 sm:px-10 sm:pb-14 md:aspect-[2.1] lg:py-9">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-68 sm:px-10 sm:pb-14 md:aspect-[2.1] lg:py-9">
         <HeroImage />
         <h1 className="font-display text-3xl font-bold">Set Sail</h1>
         <p className="mt-1 max-w-xs text-pretty lg:max-w-md">Chart your resolutions, check in each month, and enjoy the voyage.</p>
@@ -165,7 +165,7 @@ export default function App() {
               {allDone && (
                 <div className="relative mb-4 flex flex-col items-center gap-4 rounded-3xl bg-sky p-5 text-center sm:flex-row sm:gap-6 sm:px-6 sm:text-left">
                   {celebrated && <Celebration />}
-                  <HarborArt className={`w-44 shrink-0 ${celebrated ? 'animate-arrive' : ''}`} />
+                  <HarborArt className={`w-52 shrink-0 ${celebrated ? 'animate-arrive' : ''}`} />
                   <div>
                     <h3 className="font-display text-2xl font-bold">All ashore!</h3>
                     <p className="mt-1 max-w-prose text-pretty">{cheer} Take a moment to enjoy how far you’ve come.</p>
@@ -200,12 +200,12 @@ export default function App() {
       </p>
 
       <footer className="mt-16 flex flex-col items-center justify-center gap-4 text-center text-sm text-muted sm:flex-row sm:gap-6">
-        <BottleArt className="size-14 shrink-0" />
+        <BottleArt className="size-20 shrink-0" />
         <p className="max-w-2xl text-balance">
           Your resolutions are saved right here in this browser using localStorage, not in a cloud database. If you open
           this site in a different browser or on another device, you won’t see them there.
         </p>
-        <LighthouseArt className="size-14 shrink-0" />
+        <LighthouseArt className="size-20 shrink-0" />
       </footer>
 
       {open?.kind === 'add' && (

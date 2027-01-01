@@ -8,12 +8,13 @@ const LIGHT = unit([0.55, 0.75, 0.55])
 const PITCH = 0.3
 const C = {
   white: '#ffffff', pink: '#f77fbd', yellow: '#fcd62b', hull: '#1287e0', window: '#3aa5f0',
-  deep: '#0f6cba', gold: '#f9b81a', cloud: '#edf5ff', foam: '#f4faff',
+  deep: '#0f6cba', gold: '#f9b81a', cloud: '#edf5ff', foam: '#f4faff', sand: '#ffe28a', glass: '#8fe0f5', rock: '#8fa9c9',
 }
 /** What a colour turns into in full shadow. Anything else darkens towards navy. */
 const SHADOW = {
   [C.white]: '#a9c3e4', [C.cloud]: '#a3bfe3', [C.foam]: '#b5d3f0', [C.pink]: '#c9438f',
   [C.yellow]: '#e08f00', [C.gold]: '#d97a00', [C.hull]: '#0b4fa0', [C.window]: '#1668b8',
+  [C.sand]: '#dd9a35', [C.glass]: '#2a9fd0', [C.rock]: '#3f5f8c',
 }
 
 function unit(v) {
@@ -31,11 +32,16 @@ let seed = 7
 const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 const jitter = (n) => (random() - 0.5) * 2 * n
 
-const place = ({ yaw = 0, at = [0, 0, 0], scale = 1 }) => ([x, y, z]) => [
-  (x * Math.cos(yaw) + z * Math.sin(yaw)) * scale + at[0],
-  y * scale + at[1],
-  (-x * Math.sin(yaw) + z * Math.cos(yaw)) * scale + at[2],
-]
+/** Rolls sideways, then turns, scales and moves. */
+const place = ({ roll = 0, yaw = 0, at = [0, 0, 0], scale = 1 }) => ([x0, y0, z]) => {
+  const x = x0 * Math.cos(roll) - y0 * Math.sin(roll)
+  const y = x0 * Math.sin(roll) + y0 * Math.cos(roll)
+  return [
+    (x * Math.cos(yaw) + z * Math.sin(yaw)) * scale + at[0],
+    y * scale + at[1],
+    (-x * Math.sin(yaw) + z * Math.cos(yaw)) * scale + at[2],
+  ]
+}
 const moved = (faces, where) => faces.map((f) => ({ ...f, p: f.p.map(place(where)) }))
 
 /** Camera looks slightly down. Returns screen x, screen y and nearness. */
@@ -57,6 +63,7 @@ function draw(faces, { thin = false } = {}) {
     .map((f) => {
       const s = f.p.map(view)
       const area = (s[1][0] - s[0][0]) * (s[2][1] - s[0][1]) - (s[2][0] - s[0][0]) * (s[1][1] - s[0][1])
+      if (Math.abs(area) < 1e-6) return null
       let n = unit(cross(minus(f.p[1], f.p[0]), minus(f.p[2], f.p[0])))
       if (area > 0) {
         if (!thin) return null
@@ -144,36 +151,37 @@ function sun(where) {
   return draw(moved(spikes, where), { thin: true }) + draw(moved(ball(18, C.yellow, 0.02), where))
 }
 
-/** A round slab of sea, flatter in the middle where the boat sits. */
-function sea(radius) {
-  const rings = 6
-  const around = 24
+/** Water is darker in its troughs. */
+const waterTone = (p, range) => {
+  const h = p.reduce((s, q) => s + q[1], 0) / 3
+  const c = mix(rgb(C.deep), rgb('#55c6f2'), Math.min(1, Math.max(0, 0.5 + h / range)))
+  return '#' + c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')
+}
+
+/** A round slab of sea, flatter in the middle where the boat sits. `k` scales its waves and thickness. */
+function sea(radius, { rings = 6, around = 24, k: size = 1 } = {}) {
   const grid = Array.from({ length: rings + 1 }, (_, i) => Array.from({ length: around }, (_, j) => {
     const edge = i === rings
-    const r = (radius * i) / rings + (edge || i === 0 ? 0 : jitter(5))
+    const r = (radius * i) / rings + (edge || i === 0 ? 0 : jitter(5 * size))
     const a = ((j + (i % 2) / 2) * 2 * Math.PI) / around + (edge ? 0 : jitter(0.05))
-    return [r * Math.cos(a), i === 0 ? 0 : jitter(edge ? 2.5 : 1.5 + i), r * Math.sin(a)]
+    return [r * Math.cos(a), i === 0 ? 0 : jitter((edge ? 2.5 : 1.5 + i) * size), r * Math.sin(a)]
   }))
-  const tone = (p) => {
-    const h = p.reduce((s, q) => s + q[1], 0) / 3
-    return '#' + mix(rgb(C.deep), rgb('#55c6f2'), Math.min(1, Math.max(0, 0.5 + h / 7))).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')
-  }
   const up = (p) => (cross(minus(p[1], p[0]), minus(p[2], p[0]))[1] < 0 ? [p[0], p[2], p[1]] : p)
   const top = grid.slice(0, -1).flatMap((row, i) => row.flatMap((a, j) => {
     const k = (j + 1) % around
     const [b, c, d] = [row[k], grid[i + 1][j], grid[i + 1][k]]
     return (i % 2 ? [[a, b, d], [a, d, c]] : [[a, b, c], [b, d, c]])
-      .filter((p) => i > 0 || p[0] !== p[1]).map((p) => ({ p: up(p), c: tone(p) }))
+      .filter((p) => i > 0 || p[0] !== p[1]).map((p) => ({ p: up(p), c: waterTone(p, 7 * size) }))
   }))
   const rim = grid[rings]
-  const lower = (k, y) => rim.map(([x, , z]) => [x * k + jitter(3), y + jitter(4), z * k + jitter(3)])
+  const lower = (k, y) => rim.map(([x, , z]) => [x * k + jitter(3 * size), (y + jitter(4)) * size, z * k + jitter(3 * size)])
   const [mid, low] = [lower(0.9, -24), lower(0.6, -46)]
-  const foot = [0, -56, 0]
+  const foot = [0, -56 * size, 0]
   const sides = rim.flatMap((_, j) => {
     const k = (j + 1) % around
     return [...quad(rim[j], rim[k], mid[k], mid[j], C.hull), ...quad(mid[j], mid[k], low[k], low[j], C.deep), { p: [low[j], low[k], foot], c: C.deep }]
   })
-  return draw(outward(sides, [0, -15, 0])) + draw(top)
+  return draw(outward(sides, [0, -15 * size, 0])) + draw(top)
 }
 
 /** The hero's boat: bow towards +x, waterline at y = 0. */
@@ -253,17 +261,168 @@ function sailboat(where) {
     + draw(put(foam))
 }
 
-function save(name, viewBox, body) {
+/** Open water running from a horizon to below the frame, for the round scenes. `chop` raises every other point. */
+function water(wave, chop = 0) {
+  const [cols, rows, far] = [6, 7, 22]
+  const grid = Array.from({ length: rows + 1 }, (_, i) => Array.from({ length: cols + 1 }, (_, j) =>
+    [-66 + 22 * (j + (i % 2) / 2 - 0.25) + jitter(4), jitter(wave) + ((i + j) % 2 ? chop : -chop), far + i * 32 + (i ? jitter(8) : 0)]))
+  const faces = []
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const [a, b, c, d] = [grid[i][j], grid[i][j + 1], grid[i + 1][j], grid[i + 1][j + 1]]
+      for (const p of i % 2 ? [[a, d, b], [a, c, d]] : [[a, c, b], [b, c, d]]) faces.push({ p, c: waterTone(p, wave * 2 + chop) })
+    }
+  }
+  return draw(faces, { thin: true })
+}
+
+/** A solid turned on a lathe. Each [radius, height, colour] runs up to the next one. */
+function lathe(profile, sides = 8) {
+  const ring = ([r, y]) => Array.from({ length: sides }, (_, j) => {
+    const a = ((j + 0.5) * 2 * Math.PI) / sides
+    return [r * Math.cos(a), y, r * Math.sin(a)]
+  })
+  return profile.slice(0, -1).flatMap((from, i) => {
+    const [p, q] = [ring(from), ring(profile[i + 1])]
+    return p.flatMap((_, j) => {
+      const k = (j + 1) % sides
+      return quad(p[k], p[j], q[j], q[k], from[2])
+    })
+  })
+}
+
+/** A small boat with few facets, for the round scenes. */
+function dinghy(where) {
+  const put = (f) => moved(f, where)
+  const [w, h] = [6, 8]
+  const rail = [[-17, h, 0], [-9, h, w], [9, h, w], [20, h + 2, 0], [9, h, -w], [-9, h, -w]]
+  const keel = [[-12, 0, 0], [-7, 0, w / 2], [7, 0, w / 2], [14, 0, 0], [7, 0, -w / 2], [-7, 0, -w / 2]]
+  const hull = rail.flatMap((_, i) => quad(keel[i], keel[(i + 1) % 6], rail[(i + 1) % 6], rail[i], C.hull))
+  const deck = [1, 2, 3, 4].map((i) => ({ p: [rail[0], rail[i], rail[i + 1]], c: C.white }))
+  const sails = [
+    { p: [[-1, 44, 0], [-1, 12, 0], [-9, 22, 5]], c: C.pink }, { p: [[-1, 12, 0], [-19, 12, 3], [-9, 22, 5]], c: C.pink },
+    { p: [[-1, 44, 0], [-9, 22, 5], [-19, 12, 3]], c: C.pink },
+    { p: [[2, 40, 0], [8, 20, 5], [2, 13, 0]], c: C.yellow }, { p: [[2, 40, 0], [18, 13, 0], [8, 20, 5]], c: C.yellow },
+    { p: [[2, 13, 0], [8, 20, 5], [18, 13, 0]], c: C.yellow },
+  ]
+  return draw(put(outward(hull, [0, 4, 0]))) + draw(put(deck), { thin: true })
+    + draw(put(bar([0, 8, 0], [0, 46, 0], 1, C.yellow))) + draw(put(sails), { thin: true })
+}
+
+/** A mound of sand with a flag on top. */
+function island(where) {
+  const sides = 9
+  const ring = (r, y) => Array.from({ length: sides }, (_, j) => {
+    const a = (j * 2 * Math.PI) / sides
+    return [r * Math.cos(a) * 1.25 + jitter(1.5), y ? y + jitter(1.5) : 0, r * Math.sin(a) + jitter(1.5)]
+  })
+  const [low, high, top] = [ring(24, 0), ring(14, 9), [0, 14, 0]]
+  const mound = low.flatMap((_, j) => {
+    const k = (j + 1) % sides
+    return [...quad(low[j], low[k], high[k], high[j], C.sand), { p: [high[j], high[k], top], c: C.sand }]
+  })
+  const flag = [
+    { p: [[1, 52, 0], [1, 34, 0], [12, 38, 5]], c: C.pink }, { p: [[1, 52, 0], [12, 38, 5], [13, 47, 4]], c: C.pink },
+    { p: [[13, 47, 4], [12, 38, 5], [27, 42, 0]], c: C.pink },
+  ]
+  const put = (f) => moved(f, where)
+  return draw(put(outward(mound))) + draw(put(bar([0, 12, 0], [0, 55, 0], 1.4, C.hull))) + draw(put(flag), { thin: true })
+}
+
+/** Flags on a sagging line between two posts. */
+function bunting(x, height, sag, z) {
+  const at = (t) => [-x + 2 * x * t, height - sag * 4 * t * (1 - t), z]
+  const colors = [C.pink, C.yellow, C.white, C.hull, C.pink, C.yellow, C.white]
+  const line = Array.from({ length: 14 }, (_, i) => draw(bar(at(i / 14), at((i + 1) / 14), 0.9, C.hull))).join('')
+  const flags = colors.flatMap((c, i) => {
+    const [a, b] = [at((i + 0.18) / 7), at((i + 0.82) / 7)]
+    const tip = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 20, z + 5]
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + 3]
+    return [{ p: [a, tip, mid], c }, { p: [mid, tip, b], c }]
+  })
+  return line + draw(flags, { thin: true })
+}
+
+const post = (x, height, z) => draw(bar([x, -2, z], [x, height, z], 3, C.yellow)) + draw(moved(ball(5, C.pink, 0, true), { at: [x, height + 2, z] }))
+
+function pier(where) {
+  const planks = [0, 1, 2, 3, 4].map((i) => box([i * 13, 8, 0], [i * 13 + 11.5, 11, 24], C.sand))
+  const legs = [3, 29, 55].map((x) => box([x, -1, 20], [x + 5, 15, 25], C.gold))
+  return [...planks, ...legs].map((f) => draw(moved(f, where))).join('')
+}
+
+/** A message in a bottle: the glass is see-through, so the scroll is drawn first. */
+function bottle(where) {
+  // Cut off level with the water.
+  const put = (f) => moved(f, where).map((g) => ({ ...g, p: g.p.map(([x, y, z]) => [x, Math.max(0, y), z]) }))
+  const glass = lathe([[0, 0, C.glass], [11, 0, C.glass], [13, 4, C.glass], [13, 30, C.glass], [5, 42, C.glass], [5, 52, C.glass], [6.5, 52, C.glass], [6.5, 55, C.glass], [0, 55, C.glass]])
+  return draw(put(lathe([[0, 5, C.sand], [6.5, 5, C.sand], [6.5, 32, C.sand], [0, 32, C.sand]], 7)))
+    + draw(put(lathe([[6.9, 15, C.pink], [6.9, 21, C.pink]], 7)))
+    + `<g opacity=".5">${draw(put(glass))}</g>`
+    + draw(put(lathe([[0, 53, C.pink], [4.5, 53, C.pink], [5.5, 62, C.pink], [0, 62, C.pink]], 7)))
+}
+
+function lighthouse(where) {
+  const put = (f) => draw(moved(f, where))
+  const beam = (side) => `<g opacity=".75">${draw(moved([
+    { p: [[side * 6, 75, 0], [side * 46, 88, 0], [side * 46, 76, 6]], c: C.yellow },
+    { p: [[side * 6, 75, 0], [side * 46, 76, 6], [side * 46, 64, 0]], c: C.yellow },
+  ], where), { thin: true })}</g>`
+  const r = (y) => 14 - y * 0.09
+  const bands = [4, 20, 36, 52, 66]
+  return beam(-1) + beam(1)
+    + put(ball(21, C.rock, 0.14, true).map((f) => ({ ...f, p: f.p.map(([x, y, z]) => [x * 1.15, Math.max(0, y * 0.5), z]) })))
+    + put(lathe(bands.map((y, i) => [r(y), y, i % 2 ? C.pink : C.white])))
+    + put(lathe([[r(66), 66, C.hull], [12, 68, C.hull], [12, 71, C.hull], [0, 71, C.hull]]))
+    + put(lathe([[6.5, 71, C.yellow], [6.5, 81, C.yellow]]))
+    + put(lathe([[0, 81, C.hull], [10, 81, C.hull], [0, 94, C.hull]]))
+}
+
+/** Rocks gently at the waterline, unless the device asks for less motion. */
+const rocking = (body) => `<style>@media (prefers-reduced-motion:no-preference){.b{transform-origin:0 0;animation:b 5s ease-in-out infinite}@keyframes b{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}}</style><g class="b">${body}</g>`
+
+function save(name, viewBox, parts) {
+  // Each picture starts from the same seed, so changing one leaves the others alone.
+  seed = 7
   writeFileSync(
     new URL(`../src/assets/${name}.svg`, import.meta.url),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" stroke-width=".5" stroke-linejoin="round">${body}</svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" stroke-width=".5" stroke-linejoin="round">${parts().join('')}</svg>\n`,
   )
 }
 
-save('boat', '-140 -178 280 270', [
+save('boat', '-140 -178 280 270', () => [
   sun({ at: [92, 128, -40] }),
   cloud({ at: [-88, 92, -40], scale: 0.95 }),
   sea(122),
   cloud({ at: [100, 48, -10], scale: 0.6 }),
   sailboat({ yaw: -0.45, at: [2, 1, 6], scale: 1.14 }),
-].join(''))
+])
+
+// Shown in circles of 64 to 80px, so these use few, large facets.
+const ROUND = '-50 -50 100 100'
+save('weather-on', ROUND, () => [sun({ at: [0, 12, 0], scale: 1.05 }), water(3)])
+save('weather-off', ROUND, () => [
+  sun({ at: [20, 24, -20], scale: 0.7 }), cloud({ at: [-3, 0, 0], scale: 1.05 }), water(4, 7),
+])
+save('weather-done', ROUND, () => [
+  water(2.5), island({ at: [12, 0, 50], scale: 1.05 }), dinghy({ yaw: -0.3, at: [-25, 0, 78], scale: 0.85 }),
+])
+
+save('harbor', '-130 -162 260 222', () => [
+  sun({ at: [-66, 58, -60], scale: 0.95 }),
+  cloud({ at: [66, 62, -60], scale: 0.8 }),
+  sea(116, { rings: 5, around: 18, k: 0.8 }),
+  pier({ at: [38, 0, -8] }),
+  rocking(sailboat({ yaw: -0.3, at: [-8, 1, 16], scale: 0.78 })),
+  post(-104, 152, 10), post(104, 152, 10), bunting(104, 152, 14, 10),
+])
+
+// Footer pictures, about 80px.
+save('bottle', '-50 -66 100 100', () => [
+  sea(46, { rings: 3, around: 11, k: 0.5 }), bottle({ roll: -0.42, yaw: 0.2, at: [-12, -11, 6], scale: 1.15 }),
+  ...[[-27, 12, 2.5], [-21, 18, 3.2], [-13, 21, 2.6], [-5, 21, 3.4], [3, 18, 2.8], [8, 13, 2]].map(([x, z, r]) =>
+    draw(ball(r, C.foam, 0.2, true).map((f) => ({ ...f, p: f.p.map((q) => [q[0] * 1.6 + x, Math.max(0, q[1] * 0.7), q[2] + z]) })))),
+])
+save('lighthouse', '-50 -72 100 106', () => [
+  sea(46, { rings: 3, around: 11, k: 0.5 }), lighthouse({ at: [0, 0, 2], scale: 0.74 }),
+])
