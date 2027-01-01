@@ -12,8 +12,9 @@ import { PaperBoat } from './components/PaperBoat'
 import { ResolutionDialog } from './components/ResolutionDialog'
 import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
+import { WeatherScene } from './components/WeatherScene'
 import { YourProgress } from './components/YourProgress'
-import { cellState, cheerText, doneMonth, monthName, type Resolution, STATUS_LABEL, yearPages, yearScore } from './lib/model'
+import { cellState, cheerText, doneMonth, encouragement, type Resolution, STATUS_LABEL, yearPages, yearScore } from './lib/model'
 import { useResolutions, useToday } from './lib/useResolutions'
 
 type Open =
@@ -58,6 +59,7 @@ export default function App() {
   const cheer = cheerText(year, list, today)
   const celebrated = list.find((r) => r.id === celebrating)
   const due = year === today.year ? list.filter((r) => cellState(r, today.month, today) === 'open') : []
+  const word = year === today.year && list.length > 0 ? encouragement(list, today) : null
   const selected = open && 'id' in open ? resolutions.find((r) => r.id === open.id) : undefined
   // Waits for this month's check-ins, so only one prompt shows at a time.
   const suggestNextYear =
@@ -128,23 +130,31 @@ export default function App() {
           </section>
         ) : (
           <>
-            {due.length > 0 && (
-              <section className="rounded-3xl bg-primary px-5 py-5 text-white sm:px-6">
-                <h2 className="font-display text-xl font-bold">How is {monthName(today.month)} going?</h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {due.map((r) => (
-                    <li key={r.id} className="max-w-full">
-                      <button type="button" onClick={() => openCheckIn(r, today.month)}
-                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-lemon focus-visible:outline-sun">
-                        <span className="sr-only">Check in: </span>{r.title}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+            {word && (
+              <section aria-label="This month" className="flex items-center justify-between gap-4 rounded-3xl bg-primary px-5 py-5 text-white sm:gap-6 sm:px-6">
+                <div className="min-w-0">
+                  <div aria-live="polite">
+                    <h2 className="font-display text-xl font-bold">{word.title}</h2>
+                    <p className="mt-1 max-w-prose text-pretty">{word.text}</p>
+                  </div>
+                  {due.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {due.map((r) => (
+                        <li key={r.id} className="max-w-full">
+                          <button type="button" onClick={() => openCheckIn(r, today.month)}
+                            className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-lemon focus-visible:outline-sun">
+                            <span className="sr-only">Check in: </span>{r.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                {word.mood && <div className="shrink-0"><WeatherScene status={word.mood} /></div>}
               </section>
             )}
 
-            <div className={`grid gap-4 sm:gap-6 lg:grid-cols-12 ${due.length > 0 ? 'mt-6' : ''}`}>
+            <div className={`grid gap-4 sm:gap-6 lg:grid-cols-12 ${word ? 'mt-6' : ''}`}>
               <div className={`min-w-0 ${score === null ? 'lg:col-span-12' : 'lg:col-span-5'}`}><YourProgress list={list} /></div>
               {score !== null && <div className="min-w-0 lg:col-span-7"><MonthChart list={list} today={today} /></div>}
             </div>

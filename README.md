@@ -28,6 +28,7 @@ npm run dev
 - **Check-ins:** a month can hold any number of them, and each one counts towards the score. The month shows Completed if any check-in is Completed, otherwise the latest one.
 - **Months:** past and current months can be edited. Future months are locked. Once a resolution is Completed, the months after it are hidden. Check-ins already logged there are kept, and come back if the Completed check-in is changed or deleted.
 - **Celebrations:** completing a resolution sets off confetti in Your year and leaves a "You made it!" banner on its card. Completing all of them adds a banner for the whole year. The confetti is CSS only, and is skipped when the device asks for reduced motion.
+- **This month:** the blue section under the header is always there for the current year. It lists what still needs a check-in and adds a message that fits the month so far. The wording is in `encouragement` in `src/lib/model.ts`.
 - **Years:** this year and next year always have a page. A past year has one only if it contains a resolution.
 - **Storage:** `localStorage` key `resolution-tracker:v1`. Older data with one check-in per month is still read, and is converted on the next save. Data that can't be read is copied to `resolution-tracker:unreadable-backup` before anything is overwritten.
 - **Share card:** shows titles and statuses, never reasons or notes.

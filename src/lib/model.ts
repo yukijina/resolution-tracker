@@ -133,6 +133,59 @@ export function cheerText(year: number, list: Resolution[], today: Today): strin
   return left === 1 ? `${done} down, just 1 to go. Land ahoy!` : `${done} down, ${left} to go. Keep sailing!`
 }
 
+/** What to say when a month is all on track, or all off track. They take turns by month. */
+const ON_TRACK = [
+  'Steady progress like this really adds up. Keep it going!',
+  'You’re showing up for yourself, and it shows.',
+  'The wind is behind you. Enjoy the ride!',
+]
+const OFF_TRACK = [
+  'One tough month doesn’t undo what you’ve done. Pick one small step and start there.',
+  'Checking in when it’s hard still counts. You can pick this back up any day.',
+  'Every voyage has rough water. Go gently, and try something smaller this week.',
+]
+
+export interface Encouragement {
+  /** The mood to picture, or null while nothing has been checked in this month. */
+  mood: Status | null
+  title: string
+  text: string
+}
+
+/** A heading and a kind word about the current month, for this year's resolutions. */
+export function encouragement(list: Resolution[], today: Today): Encouragement {
+  const month = monthName(today.month)
+  const question = `How is ${month} going?`
+  if (list.every((r) => doneMonth(r) !== null)) {
+    return { mood: 'done', title: 'You did it!', text: `Everything you set out to do in ${today.year} is complete. Be proud of this one.` }
+  }
+
+  // Resolutions completed in an earlier month have nothing left to report.
+  const states = list.map((r) => cellState(r, today.month, today)).filter((s) => s !== 'carried')
+  const waiting = states.filter((s) => s === 'open').length
+  const off = states.filter((s) => s === 'off').length
+  const good = states.length - waiting - off
+
+  if (waiting === states.length) {
+    const before = MONTH_INDEXES.slice(0, today.month).reverse().map((m) => monthTally(list, m, today)).find((t) => t.total > 0)
+    const text = !before
+      ? 'A quick check-in is all it takes to get moving.'
+      : before.good === before.total
+        ? 'You’ve been doing well. Check in to keep it going.'
+        : 'A new month is a fresh start, whatever the last one was like.'
+    return { mood: null, title: question, text }
+  }
+  if (waiting > 0) {
+    const left = `${waiting} more to check in.`
+    if (off === 0) return { mood: 'on', title: question, text: `Off to a great start! ${left}` }
+    if (good === 0) return { mood: 'off', title: question, text: `Thanks for being honest. There’s still time to turn it around. ${left}` }
+    return { mood: 'on', title: question, text: `Some wins, some challenges, and that’s normal. ${left}` }
+  }
+  if (off === 0) return { mood: 'on', title: `${month} is going well!`, text: ON_TRACK[today.month % ON_TRACK.length]! }
+  if (good === 0) return { mood: 'off', title: 'Rough seas don’t last', text: OFF_TRACK[today.month % OFF_TRACK.length]! }
+  return { mood: 'on', title: 'You’re making headway', text: `${good} of ${states.length} on track in ${month}. Celebrate that, and give the rest one small step.` }
+}
+
 export function summaryText(year: number, list: Resolution[]): string {
   const score = yearScore(list)
   const lines = list.map((r) => `${doneMonth(r) !== null ? '★' : '•'} ${r.title}: ${progressText(r)}`)
