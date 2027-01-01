@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capitalizeFirst, cellState, cheerText, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearPages, yearScore } from './model'
+import { capitalizeFirst, cellState, cheerText, encouragement, monthTally, progressText, resolutionScore, type Resolution, type Status, summaryText, statusCounts, visibleMonths, yearPages, yearScore } from './model'
 
 const make = (statuses: Partial<Record<number, Status | Status[]>>, year = 2026): Resolution => ({
   id: 'x', year, title: 'Run a 10K', why: 'private reason',
@@ -34,6 +34,34 @@ it('cheers once something is completed', () => {
   expect(cheerText(2026, [done, going], june)).toBe('1 down, just 1 to go. Land ahoy!')
   expect(cheerText(2026, [done, done], june)).toBe('Every 2026 resolution is complete.')
   expect(cheerText(2025, [done, going], june)).toBe('You completed 1 of 2 in 2025. Well sailed!')
+})
+
+describe('encouragement', () => {
+  const say = (...list: Resolution[]) => encouragement(list, june)
+  const [on, off, open] = [make({ 5: 'on' }), make({ 5: 'off' }), make({})]
+
+  it('asks about the month until something is checked in', () => {
+    expect(say(open)).toMatchObject({ mood: null, title: 'How is June going?', text: expect.stringContaining('quick check-in') })
+    expect(say(make({ 2: 'off', 4: 'on' })).text).toContain('doing well')
+    expect(say(make({ 2: 'on', 4: 'off' })).text).toContain('fresh start')
+  })
+  it('counts what is left part way through', () => {
+    expect(say(on, open, open)).toMatchObject({ mood: 'on', title: 'How is June going?', text: 'Off to a great start! 2 more to check in.' })
+    expect(say(off, open)).toMatchObject({ mood: 'off', text: expect.stringContaining('still time') })
+    expect(say(on, off, open).text).toContain('that’s normal')
+  })
+  it('sums up once everything is checked in', () => {
+    expect(say(on, on)).toMatchObject({ mood: 'on', title: 'June is going well!' })
+    expect(say(off, off)).toMatchObject({ mood: 'off', title: 'Rough seas don’t last' })
+    expect(say(on, off)).toMatchObject({ mood: 'on', text: expect.stringContaining('1 of 2 on track in June') })
+  })
+  it('follows the latest check-in of the month', () => {
+    expect(say(make({ 5: ['off', 'on'] })).title).toBe('June is going well!')
+  })
+  it('leaves out resolutions completed earlier', () => {
+    expect(say(make({ 2: 'done' }), off)).toMatchObject({ mood: 'off', title: 'Rough seas don’t last' })
+    expect(say(make({ 2: 'done' }), make({ 5: 'done' }))).toMatchObject({ mood: 'done', title: 'You did it!' })
+  })
 })
 
 describe('scores', () => {
