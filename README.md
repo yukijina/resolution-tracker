@@ -10,6 +10,8 @@ npm install
 npm run dev
 ```
 
+`npm run art` redraws the low-poly illustrations in `src/assets` from `scripts/low-poly.mjs`.
+
 `npm test` runs the unit tests. `npm run build` type-checks and writes a static site to `dist/`.
 
 ## Stack
