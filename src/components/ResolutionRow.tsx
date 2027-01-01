@@ -62,7 +62,7 @@ export function ResolutionRow(props: Props) {
   const notes = months.flatMap((month) =>
     monthCheckIns(r, month).filter((c) => c.note).map((c) => ({ id: c.id, month, note: c.note })))
   return (
-    <article className={`relative rounded-3xl border bg-cream p-4 sm:p-6 ${done ? 'border-teal' : 'border-line'}`}>
+    <article className={`relative rounded-3xl border bg-mist p-4 sm:p-6 ${done ? 'border-gold' : 'border-line'}`}>
       {celebrating && <Celebration />}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -76,7 +76,7 @@ export function ResolutionRow(props: Props) {
         </div>
       </div>
       {done && (
-        <div className="mt-4 flex items-center gap-4 rounded-2xl bg-mint p-3 sm:px-4">
+        <div className="mt-4 flex items-center gap-4 rounded-2xl bg-lemon p-3 sm:px-4">
           <div className={`shrink-0 ${celebrating ? 'animate-arrive' : ''}`}><WeatherScene status="done" /></div>
           <div className="min-w-0">
             <p className="font-display text-xl font-bold">You made it!</p>

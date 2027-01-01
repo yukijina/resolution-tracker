@@ -5,21 +5,23 @@
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 
   /* Surfaces and text */
-  --color-page: #fefded;
+  --color-page: #f3f9ff;
   --color-sheet: #ffffff;
-  --color-cream: #fdfcdc;
-  --color-ink: #131d22;
-  --color-muted: #3f484e;
-  --color-line: #dae4eb;
-  /* Palette */
-  --color-primary: #006482;
-  --color-cerulean: #0081a7;
-  --color-teal: #00afb9;
-  --color-coral: #f07167;
-  --color-apricot: #fed9b7;
-  /* Tints: mint for Completed, sky for On Track, apricot for Off Track */
-  --color-mint: #c5faff;
-  --color-sky: #e1f4ff;
+  --color-mist: #ebf5ff;
+  --color-ink: #10233a;
+  --color-muted: #40536a;
+  --color-line: #d0e3f4;
+  /* Palette, sampled from the hero picture and adjusted for contrast */
+  --color-primary: #0b5aa5;
+  --color-ocean: #0f7fd6;
+  --color-aqua: #41bbee;
+  --color-sun: #fbd324;
+  --color-gold: #d9a400;
+  --color-pink: #f06bb0;
+  /* Tints: lemon for Completed, sky for On Track, blush for Off Track */
+  --color-lemon: #fff2b3;
+  --color-sky: #d9edff;
+  --color-blush: #ffdff0;
   --color-danger: #ba1a1a;
   --color-danger-tint: #ffdad6;
 
@@ -45,18 +47,12 @@
   }
 }
 
-/* Each wave sets its own --sway distance. */
-@keyframes sway {
-  0%, 100% { transform: translateX(calc(var(--sway) * -1)); }
-  50% { transform: translate(var(--sway), -4px); }
-}
-
 @layer base {
   html { color-scheme: light; }
   body { @apply bg-page text-ink font-sans antialiased; }
   button:not(:disabled), label { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-  dialog::backdrop { background: rgb(19 29 34 / 0.45); }
+  dialog::backdrop { background: rgb(16 35 58 / 0.5); }
 }
 
 @layer components {

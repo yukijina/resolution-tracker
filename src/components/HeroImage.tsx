@@ -1,7 +1,7 @@
 import hero from '../assets/hero.jpg'
 
 /**
- * Decorative header picture, an alternative to Sunrise.
+ * Decorative header picture.
  * On phones it sits below the text and fades into the header's sky blue. From sm up it fills the header.
  */
 export function HeroImage() {

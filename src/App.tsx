@@ -23,9 +23,9 @@ type Open =
   | { kind: 'share' }
 
 const IDEAS = [
-  { title: 'Run a 10K', style: 'bg-apricot' },
+  { title: 'Run a 10K', style: 'bg-blush' },
   { title: 'Read 12 books', style: 'bg-sky' },
-  { title: 'Build my first app', style: 'bg-mint' },
+  { title: 'Build my first app', style: 'bg-lemon' },
 ]
 
 export default function App() {
@@ -100,7 +100,7 @@ export default function App() {
       </header>
 
       {suggestNextYear && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-apricot px-5 py-4 sm:px-6">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-lemon px-5 py-4 sm:px-6">
           <p className="font-semibold">{today.year + 1} is almost here. Set your resolutions before it starts.</p>
           <button type="button" className="btn btn-primary" onClick={() => setYear(today.year + 1)}>Plan {today.year + 1}</button>
         </div>
@@ -135,7 +135,7 @@ export default function App() {
                   {due.map((r) => (
                     <li key={r.id} className="max-w-full">
                       <button type="button" onClick={() => openCheckIn(r, today.month)}
-                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-apricot focus-visible:outline-apricot">
+                        className="min-h-11 max-w-full rounded-3xl bg-white px-5 py-2 text-left font-semibold break-words text-ink transition-colors hover:bg-lemon focus-visible:outline-sun">
                         <span className="sr-only">Check in: </span>{r.title}
                       </button>
                     </li>
@@ -163,7 +163,7 @@ export default function App() {
               </div>
 
               {allDone && (
-                <div className="relative mb-4 flex flex-col items-center gap-4 rounded-3xl bg-apricot p-5 text-center sm:flex-row sm:gap-6 sm:px-6 sm:text-left">
+                <div className="relative mb-4 flex flex-col items-center gap-4 rounded-3xl bg-sky p-5 text-center sm:flex-row sm:gap-6 sm:px-6 sm:text-left">
                   {celebrated && <Celebration />}
                   <HarborArt className={`w-44 shrink-0 ${celebrated ? 'animate-arrive' : ''}`} />
                   <div>

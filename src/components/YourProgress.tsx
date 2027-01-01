@@ -2,7 +2,7 @@ import { doneMonth, progressText, type Resolution, resolutionScore, STATUS_LABEL
 import { Mark, MARK_STYLE } from './Mark'
 
 const ORDER: Status[] = ['done', 'on', 'off']
-const SOLID: Record<Status, string> = { done: 'bg-teal', on: 'bg-cerulean', off: 'bg-coral' }
+const SOLID: Record<Status, string> = { done: 'bg-sun', on: 'bg-ocean', off: 'bg-pink' }
 
 /** The year so far: every check-in as one bar, then where each resolution stands. */
 export function YourProgress({ list }: { list: Resolution[] }) {
@@ -21,11 +21,11 @@ export function YourProgress({ list }: { list: Resolution[] }) {
           </p>
         </div>
         {score !== null && (
-          <p className="shrink-0 rounded-full bg-mint px-4 py-1 text-sm font-bold tabular-nums">{score}% score</p>
+          <p className="shrink-0 rounded-full bg-lemon px-4 py-1 text-sm font-bold tabular-nums">{score}% score</p>
         )}
       </div>
 
-      <div aria-hidden="true" className="mt-4 flex h-4 gap-0.5 overflow-hidden rounded-full border border-line bg-cream p-0.5">
+      <div aria-hidden="true" className="mt-4 flex h-4 gap-0.5 overflow-hidden rounded-full border border-line bg-mist p-0.5">
         {ORDER.filter((s) => totals[s] > 0).map((s) => (
           <div key={s} className={`min-w-2 rounded-full transition-[flex-grow] duration-500 ${SOLID[s]}`} style={{ flex: `${totals[s]} 1 0` }} />
         ))}
@@ -44,10 +44,10 @@ export function YourProgress({ list }: { list: Resolution[] }) {
           const done = doneMonth(r) !== null
           return (
             <li key={r.id} className="flex items-center gap-3 py-2.5 last:pb-0">
-              <span className={`grid size-6 shrink-0 place-items-center rounded-full ${done ? MARK_STYLE.done : 'border border-line bg-cream'}`}>
+              <span className={`grid size-6 shrink-0 place-items-center rounded-full ${done ? MARK_STYLE.done : 'border border-line bg-mist'}`}>
                 {done
                   ? <Mark status="done" className="size-3.5" />
-                  : resolutionScore(r) !== null && <span className="size-2 rounded-full bg-cerulean" />}
+                  : resolutionScore(r) !== null && <span className="size-2 rounded-full bg-ocean" />}
               </span>
               <span className="min-w-0 flex-1 truncate font-semibold" title={r.title}>{r.title}</span>
               <span className="shrink-0 text-sm text-muted tabular-nums">{progressText(r).replace(' check-ins on track', ' on track')}</span>
