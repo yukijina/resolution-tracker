@@ -2,13 +2,13 @@ import { MONTH_INDEXES, monthName, monthShort, monthTally, type Resolution, type
 
 export function MonthChart({ list, today }: { list: Resolution[]; today: Today }) {
   return (
-    <section className="card flex h-full flex-col justify-between">
+    <section className="card flex h-full flex-col">
       <div>
         <h2 className="font-display text-xl font-bold">Month by month</h2>
         <p className="text-sm text-muted">Share of your resolutions that were on track or completed</p>
       </div>
-      <div className="mt-4 flex gap-2">
-        <div aria-hidden="true" className="flex h-32 flex-col justify-between text-right text-xs leading-none text-muted tabular-nums">
+      <div className="mt-4 flex flex-1 gap-2">
+        <div aria-hidden="true" className="mb-6 flex flex-col justify-between text-right text-xs leading-none text-muted tabular-nums">
           <span>100%</span><span>50%</span><span>0%</span>
         </div>
         <ol className="grid flex-1 grid-cols-12 gap-1">
@@ -25,10 +25,10 @@ function Bar({ list, month, today }: { list: Resolution[]; month: number; today:
   const label = total ? `${percent}%, ${good} of ${total}` : 'No check-ins'
   const tip = month < 3 ? 'left-0' : month > 8 ? 'right-0' : 'left-1/2 -translate-x-1/2'
   return (
-    <li tabIndex={0} aria-label={`${monthName(month)}: ${label}`} className="group relative rounded-lg text-center">
-      <div className="mx-auto flex h-32 w-full max-w-6 items-end rounded-lg bg-mist">
+    <li tabIndex={0} aria-label={`${monthName(month)}: ${label}`} className="group relative flex flex-col rounded-lg text-center">
+      <div className="relative mx-auto min-h-32 w-full max-w-6 flex-1 rounded-lg bg-mist">
         {total > 0 && (
-          <div className="w-full rounded-t-[4px] rounded-b-lg bg-ocean transition-[height] duration-500 group-hover:bg-primary"
+          <div className="absolute inset-x-0 bottom-0 rounded-t-[4px] rounded-b-lg bg-ocean transition-[height] duration-500 group-hover:bg-primary"
             style={{ height: `max(4px, ${percent}%)` }} />
         )}
       </div>
