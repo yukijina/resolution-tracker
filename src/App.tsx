@@ -14,7 +14,9 @@ import { ResolutionRow } from './components/ResolutionRow'
 import { ShareDialog } from './components/ShareDialog'
 import { WeatherScene } from './components/WeatherScene'
 import { YourProgress } from './components/YourProgress'
-import { cellState, cheerText, doneMonth, encouragement, type Resolution, STATUS_LABEL, yearPages, yearScore } from './lib/model'
+import { cellState, cheerText, doneMonth, encouragement, type Resolution, STATUS_LABEL, type Today, yearPages, yearScore } from './lib/model'
+import { SAMPLE_FULL_YEAR, SAMPLE_TODAY } from './lib/sample'
+import { hasSavedData, save } from './lib/storage'
 import { useResolutions, useToday } from './lib/useResolutions'
 
 type Open =
@@ -29,10 +31,41 @@ const IDEAS = [
   { title: 'Build my first app', style: 'bg-lemon' },
 ]
 
+const wantsSample = () => new URLSearchParams(location.search).has('sample')
+
+/** Chooses between the visitor's own resolutions and the sample data, which is what a first visit shows. */
 export default function App() {
   const today = useToday()
-  const { resolutions, problem, add, edit, remove, addCheckIn, editCheckIn, removeCheckIn } = useResolutions()
-  const [chosenYear, setYear] = useState(today.year)
+  const [sample, setSample] = useState(() => wantsSample() || !hasSavedData())
+
+  const startOwn = () => {
+    // Remembers the choice, so the next visit opens on their own page. Never replaces existing data.
+    if (!hasSavedData()) save([])
+    if (wantsSample()) history.replaceState(null, '', location.pathname)
+    setSample(false)
+    scrollTo(0, 0)
+  }
+  const showSample = () => {
+    setSample(true)
+    scrollTo(0, 0)
+  }
+
+  // The key gives each one its own state, so nothing carries over from the sample.
+  return sample
+    ? <Tracker key="sample" sample today={SAMPLE_TODAY} onSwitch={startOwn} />
+    : <Tracker key="own" sample={false} today={today} onSwitch={showSample} />
+}
+
+interface TrackerProps {
+  sample: boolean
+  today: Today
+  /** Goes from the sample data to the visitor's own page, or back. */
+  onSwitch: () => void
+}
+
+function Tracker({ sample, today, onSwitch }: TrackerProps) {
+  const { resolutions, problem, add, edit, remove, addCheckIn, editCheckIn, removeCheckIn } = useResolutions(sample)
+  const [chosenYear, setYear] = useState(sample ? SAMPLE_FULL_YEAR : today.year)
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
   const openCheckIn = (r: Resolution, month: number) =>
@@ -51,6 +84,7 @@ export default function App() {
   const year = pages.includes(chosenYear) ? chosenYear : today.year
   const previousYear = pages[pages.indexOf(year) - 1]
   const nextYear = pages[pages.indexOf(year) + 1]
+  const otherSampleYear = year === SAMPLE_FULL_YEAR ? SAMPLE_TODAY.year : SAMPLE_FULL_YEAR
   const list = resolutions.filter((r) => r.year === year)
   const years = resolutions.map((r) => r.year)
   const score = yearScore(list)
@@ -73,6 +107,18 @@ export default function App() {
             ? "Your browser isn't letting this page save. Changes will be lost when you close it."
             : "Your saved data couldn't be read, so you're starting fresh. A copy of the old data is kept in this browser."}
         </p>
+      )}
+
+      {sample && (
+        <aside aria-label="Sample data" className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl bg-lemon px-5 py-3 sm:mb-6 sm:px-6">
+          <p className="min-w-0 flex-1 basis-72 text-pretty">
+            <span className="font-bold">You’re exploring sample data.</span> Try anything you like, nothing here is saved.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-quiet" onClick={() => setYear(otherSampleYear)}>See {otherSampleYear}</button>
+            <button type="button" className="btn btn-primary" onClick={onSwitch}>{hasSavedData() ? 'Back to my page' : 'Start my own'}</button>
+          </div>
+        </aside>
       )}
 
       <header className="relative isolate overflow-hidden rounded-3xl bg-[#4c9cee] px-5 pt-6 pb-68 sm:min-h-[max(26rem,46vw)] sm:px-10 sm:pb-14 lg:aspect-[2.1] lg:min-h-0 lg:py-9">
@@ -125,6 +171,9 @@ export default function App() {
                   <button key={title} type="button" className={`btn ${style} hover:-translate-y-0.5`} onClick={() => setOpen({ kind: 'add', title })}>{title}</button>
                 ))}
               </div>
+              {!sample && (
+                <button type="button" className="btn btn-quiet mt-8" onClick={onSwitch}>See sample data</button>
+              )}
             </div>
             <PaperBoat className="hidden w-56 shrink-0 md:block lg:mr-6 lg:w-80" />
           </section>

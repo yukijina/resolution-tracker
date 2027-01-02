@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { capitalizeFirst, type CheckIn, monthCheckIns, type Resolution, type Status, type Today } from './model'
+import { SAMPLE } from './sample'
 import { load, parse, save, STORAGE_KEY, type StorageProblem } from './storage'
 
 // crypto.randomUUID is missing on plain http, such as a phone opening the dev server.
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-export function useResolutions() {
-  const [initial] = useState(load)
+/** With `sample`, works on the sample data instead, and never reads or writes saved data. */
+export function useResolutions(sample: boolean) {
+  const [initial] = useState(() => (sample ? { resolutions: SAMPLE, problem: null } : load()))
   const [resolutions, setResolutions] = useState(initial.resolutions)
   const [problem, setProblem] = useState<StorageProblem>(initial.problem)
   const current = useRef(initial.resolutions)
@@ -15,11 +17,12 @@ export function useResolutions() {
   const change = useCallback((fn: (list: Resolution[]) => Resolution[]) => {
     current.current = fn(current.current)
     setResolutions(current.current)
-    if (!save(current.current)) setProblem('unavailable')
-  }, [])
+    if (!sample && !save(current.current)) setProblem('unavailable')
+  }, [sample])
 
   // Follow edits made in another tab, so this one does not overwrite them later.
   useEffect(() => {
+    if (sample) return
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY && e.key !== null) return
       try {
@@ -31,7 +34,7 @@ export function useResolutions() {
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  }, [sample])
 
   const add = (year: number, title: string, why: string) =>
     change((list) => [...list, { id: newId(), year, title: capitalizeFirst(title), why, checkIns: {} }])

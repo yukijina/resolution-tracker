@@ -81,6 +81,15 @@ export function load(): { resolutions: Resolution[]; problem: StorageProblem } {
   }
 }
 
+/** False on a first visit. An empty list counts as data: it means someone has started their own. */
+export function hasSavedData(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
 export function save(resolutions: Resolution[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, serialize(resolutions))

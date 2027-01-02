@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { Resolution } from './model'
-import { BACKUP_KEY, load, save, STORAGE_KEY } from './storage'
+import { BACKUP_KEY, hasSavedData, load, save, STORAGE_KEY } from './storage'
 
 const sample: Resolution[] = [
   { id: 'a', year: 2026, title: 'Read 12 books', why: 'Quiet evenings', checkIns: {
@@ -19,6 +19,12 @@ beforeEach(() => {
 })
 
 it('starts empty', () => expect(load()).toEqual({ resolutions: [], problem: null }))
+
+it('tells a first visit from an empty list', () => {
+  expect(hasSavedData()).toBe(false)
+  save([])
+  expect(hasSavedData()).toBe(true)
+})
 
 it('round-trips resolutions and check-ins', () => {
   expect(save(sample)).toBe(true)
